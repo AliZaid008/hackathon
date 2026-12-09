@@ -1,0 +1,3 @@
+Transaction_ID,Hour_of_Day,City,Payment_Method,Merchant_Category,Device_Type,Amount_IQD,Distance_From_Home_km,Tx_Count_Last_1H,Account_Age_Days,Is_Foreign_IP,Is_Fraud
+MY-001,18,Baghdad,QiCard,Supermarket,Android,85000,4.2,1,1150,0,
+MY-002,3,Basra,MasterCard_Rafidain,Online_Shopping,Web_Browser,3200000,640,9,45,1,
