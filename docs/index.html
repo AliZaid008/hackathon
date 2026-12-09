@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raqib — Fraud detection for Iraqi e-payments</title>
-<meta name="claude:search" content="A hackathon demo for detecting fraud in electronic payments, split into four tabs: a live transaction checker, downloadable test results, data and cleaning charts, and model comparison. Visitors enter a payment and get a fraud probability from a Random Forest with the signals behind it. Light paper-toned layout with serif headings and simple bar charts, like a fintech risk dashboard.">
+<meta name="claude:search" content="A hackathon demo for detecting fraud in electronic payments, split into five tabs: a live transaction checker with a risk radar, a CSV and Excel upload scorer, test results with a scatter plot and 24-hour clock, data and cleaning charts, and model comparison. Visitors enter a payment and get a fraud probability from a Random Forest with the signals behind it. Light paper-toned layout with serif headings and simple bar charts, like a fintech risk dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -63,7 +63,8 @@
   .field .err:empty { display: none; }
   .field input.bad { border-color: var(--fraud); background: #fdf3ef; box-shadow: 0 0 0 3px rgba(184,69,47,.12); }
   .result.blocked { background: var(--card); border-color: var(--line); }
-  .result.blocked .gauge, .result.blocked .prob, .result.blocked .votes, .result.blocked .signals { opacity: .25; filter: grayscale(1); }
+  .result.blocked .gauge, .result.blocked .prob, .result.blocked .votes { opacity: .25; filter: grayscale(1); }
+  .compare.blocked #strips { opacity: .25; filter: grayscale(1); transition: opacity .3s; }
   .fixmsg { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--fraud-soft); color: var(--fraud); font-size: 13.5px; font-weight: 500; }
   .fixmsg:empty { display: none; }
 
@@ -185,6 +186,49 @@
   .bonus-link > b { white-space: nowrap; font: 600 14px var(--sans); background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 999px; }
   .bl-tag { display: inline-block; font: 600 11.5px var(--sans); color: var(--gold); background: #f6ecd6; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
   @media (max-width: 560px) { .bonus-link { flex-direction: column; align-items: stretch; text-align: left; } .bonus-link > b { text-align: center; } }
+  .loader { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .loader .sub { margin-bottom: 10px; }
+  .loader-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .radar-wrap { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .radar-wrap .sub { margin-bottom: 4px; }
+  #strips { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  #strips .strip:nth-child(2) { border-top: 0; padding-top: 2px; }
+  .result.blocked .radar-wrap { opacity: .25; filter: grayscale(1); }
+  .radar { display: block; width: 100%; max-width: 360px; margin: 0 auto; overflow: visible; }
+  .legend i.ln { height: 3px; width: 16px; vertical-align: 3px; border-radius: 2px; }
+  .legend i.sw { width: 12px; height: 12px; border-radius: 3px; background: var(--safe); opacity: .7; }
+  .kn { color: var(--safe); font-weight: 600; } .kf { color: var(--fraud); font-weight: 600; }
+  .strip { padding: 10px 0 12px; border-top: 1px dashed var(--line); }
+  .strip:first-child { border-top: 0; padding-top: 2px; }
+  .strip-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; margin-bottom: 8px; }
+  .strip-top b { font: 500 13px var(--mono); white-space: nowrap; }
+  .strip-top b.hot { color: var(--fraud); } .strip-top b.ok { color: var(--safe); } .strip-top b.miss { color: var(--gold); }
+  .track { position: relative; height: 26px; border-radius: 6px; background: var(--paper); }
+  .band { position: absolute; height: 11px; border-radius: 4px; }
+  .band.n { top: 1px; background: rgba(47,111,94,.22); } .band.n.core { background: rgba(47,111,94,.6); }
+  .band.f { bottom: 1px; background: rgba(184,69,47,.22); } .band.f.core { background: rgba(184,69,47,.6); }
+  .marker { position: absolute; top: -5px; bottom: -5px; width: 0; transition: left .7s var(--ease), opacity .3s; }
+  .marker::before { content: ""; position: absolute; left: -1.5px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--ink); }
+  .marker::after { content: ""; position: absolute; left: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); box-sizing: border-box; }
+  .marker.off { opacity: 0; }
+  .axis { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--ink-3); margin-top: 5px; }
+  .ipbars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ipbar { border-radius: 8px; padding: 8px 10px; background: var(--paper); font-size: 12.5px; color: var(--ink-2); border: 2px solid transparent; transition: border-color .3s; }
+  .ipbar.on { border-color: var(--ink); background: #fff; }
+  .ipbar b { font: 500 14px var(--mono); display: block; }
+  .res2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+  .fig { position: relative; height: 330px; }
+  .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .fig circle.dot { cursor: pointer; transition: r .2s; }
+  .fig circle.dot:hover { r: 8; }
+  .clock { display: block; width: 100%; max-width: 330px; margin: 0 auto; }
+  .clock circle.dot { cursor: pointer; }
+  .cities { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px 32px; }
+  .city { display: grid; grid-template-columns: 105px 1fr 58px; gap: 12px; align-items: center; font-size: 13.5px; padding: 5px 0; }
+  .city .cb { height: 14px; background: var(--paper-2); border-radius: 7px; overflow: hidden; display: flex; }
+  .city .cb i { display: block; height: 100%; transition: width 1s var(--ease); }
+  .city code { font: 12.5px var(--mono); text-align: right; color: var(--ink-2); }
+  @media (max-width: 920px) { .res2 { grid-template-columns: 1fr; } .fig { height: 280px; } #strips { grid-template-columns: 1fr; } #strips .strip:nth-child(2) { border-top: 1px dashed var(--line); padding-top: 10px; } }
   .mbar { display: none; }
   @media (max-width: 920px) {
     .mbar { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 12px;
@@ -269,6 +313,12 @@
           <div class="field"><label>IP address</label><div class="toggle" id="ip"><button type="button" data-v="0" class="on">Local</button><button type="button" data-v="1">Foreign</button></div></div>
         </div>
         <p class="hint">Impossible values (negative, or beyond real-world limits) are rejected. A number left empty is treated as missing and filled from the training data.</p>
+        <div class="loader">
+          <h3>Or load a real transaction from the test file</h3>
+          <p class="sub">all 120 are here, the ones the model flagged listed first</p>
+          <div class="field"><select id="testPick" aria-label="Load a test transaction"><option value="">Choose a transaction…</option></select></div>
+          <div class="loader-row"><button type="button" class="chip" id="randF">Random flagged one</button><button type="button" class="chip" id="randN">Random normal one</button></div>
+        </div>
       </form>
 
       <div class="card result" id="result" aria-live="polite">
@@ -280,9 +330,22 @@
         <div class="prob"><b id="prob">0%</b><span>fraud probability</span></div>
         <div class="verdict" id="verdict">—</div>
         <div class="votes"><span id="votesTxt"></span><div class="bar"><i id="votesBar" style="width:0"></i></div></div>
-        <div class="signals" id="signals"></div>
+        <div class="radar-wrap" id="radarWrap">
+          <h3>Risk profile</h3>
+          <p class="sub">each spoke is a warning sign; the further out, the more it looks like fraud</p>
+          <svg class="radar" id="radar" viewBox="0 0 320 300" role="img" aria-label="Radar chart of six warning signs"></svg>
+          <div class="legend"><span><i class="ln" style="background:var(--fraud)"></i>Typical fraud</span><span><i class="ln" style="background:var(--safe)"></i>Typical normal</span><span><i class="sw" id="radarKey"></i>This transaction</span></div>
+        </div>
         <ul class="notes" id="notes"></ul>
         <p class="fixmsg" id="fixmsg"></p>
+      </div>
+    </div>
+
+    <div class="mt" id="compare">
+      <div class="card">
+        <h3>Where this transaction sits</h3>
+        <p class="sub">bands show where 90% of real training payments fall · <span class="kn">normal</span> on top, <span class="kf">fraud</span> below, darker = middle half</p>
+        <div id="strips"></div>
       </div>
     </div>
   </section>
@@ -366,8 +429,28 @@
           <svg viewBox="0 0 34 34" fill="none"><rect x="5" y="2" width="24" height="30" rx="4" fill="#f6e2db" stroke="#b8452f" stroke-width="1.6"/><path d="M11 12h12M11 17h12M11 22h7" stroke="#b8452f" stroke-width="1.6" stroke-linecap="round"/></svg>
           <div><b>test_predictions_detailed.csv</b><span>adds the probability and every input column</span></div>
         </a>
-        <p class="hint" style="margin-top:4px">Want to see why one was flagged? Copy its values into the Checker tab.</p>
+        <p class="hint" style="margin-top:4px">Want to see why one was flagged? Click its dot in the chart below.</p>
       </div>
+    </div>
+
+    <div class="res2 mt">
+      <div class="card">
+        <h3>Amount vs distance from home</h3>
+        <p class="sub">each dot is one test payment · click a dot to open it in the Checker</p>
+        <div class="fig" id="scatter"></div>
+        <div class="legend" style="justify-content:flex-start"><span><i style="background:var(--fraud)"></i>Flagged as fraud</span><span><i style="background:var(--safe)"></i>Normal</span><span id="scatterNote" style="color:var(--ink-3)"></span></div>
+      </div>
+      <div class="card">
+        <h3>Around the clock</h3>
+        <p class="sub">payments placed by hour; the further out, the higher the fraud probability</p>
+        <svg class="clock" id="clock" viewBox="0 0 280 280" role="img" aria-label="24-hour clock of test payments"></svg>
+        <p class="axis-note" style="text-align:center">Shaded slice: midnight to 6 am, where most fraud happens.</p>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>Flagged by city</h3>
+      <p class="sub">test payments per city, fraud in red</p>
+      <div class="cities" id="cities"></div>
     </div>
   </section>
 
@@ -478,7 +561,7 @@
     const a = tabs.find((x) => x.classList.contains("on"));
     $("#pill").style.width = a.offsetWidth + "px";
     $("#pill").style.transform = `translateX(${a.offsetLeft}px)`;
-    if (M) requestAnimationFrame(() => grow("#v-" + name));
+    if (M) requestAnimationFrame(() => { grow("#v-" + name); countUp("#v-" + name); });
     resultSeen.disconnect(); $("#mbar").classList.add("away"); mbarAway = " away";
     if (name === "checker") resultSeen.observe($("#result"));
     scrollTo({ top: 0 });
@@ -560,10 +643,12 @@
       $("#verdict").textContent = "Can't score this transaction";
       $("#fixmsg").textContent = errors.length === 1 ? errors[0] + "." : `${errors.length} values need fixing: ` + errors.join("; ") + ".";
       $("#notes").innerHTML = "";
+      $("#compare").classList.add("blocked");
       $("#mbar").className = "mbar blocked" + mbarAway; $("#mbarTxt").textContent = "Fix the red field"; $("#mbarP").textContent = "–";
       return;
     }
     $("#fixmsg").textContent = "";
+    $("#compare").classList.remove("blocked");
     const raw = readForm();
     const r = FraudModel.predict(M, raw);
     $("#result").className = "card result " + (r.fraud ? "fraud" : "safe");
@@ -574,17 +659,186 @@
     $("#verdict").textContent = r.fraud ? "Fraud: block and review" : "Normal payment";
     $("#votesTxt").textContent = `${r.fraudTrees} of ${r.total} trees say fraud`;
     $("#votesBar").style.width = (r.fraudTrees / r.total * 100) + "%";
-    $("#signals").innerHTML = SIGNALS.map(([k, name, hot, show, typ]) => {
-      const v = k === "Is_Foreign_IP" ? ip : (raw[k] === "" ? NaN : Number(raw[k]));
-      const lim = M.limits[k];
-      if (Number.isNaN(v) || (lim && (v < lim[0] || v > lim[1])))
-        return `<div class="sig miss"><span class="dot"></span>${name}: <b>${Number.isNaN(v) ? "missing" : "invalid"}</b><small>filled from training data</small></div>`;
-      return `<div class="sig ${hot(v) ? "hot" : ""}"><span class="dot"></span>${name}: <b>${show(v)}</b><small>${typ}</small></div>`;
-    }).join("");
+    drawProfile(raw, r.fraud);
     $("#mbar").className = "mbar " + (r.fraud ? "fraud" : "safe") + mbarAway;
     $("#mbarTxt").textContent = r.fraud ? "Fraud: block and review" : "Normal payment";
     $("#mbarP").textContent = Math.round(r.p * 100) + "%";
     $("#notes").innerHTML = r.notes.map((n) => `<li>${n.replace(/_/g, " ")}</li>`).join("");
+  }
+
+
+  /* ---------- checker: risk radar + strips ---------- */
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const lpos = (v, a, b) => clamp((Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)));
+  const AXES = [
+    { k: "Amount_IQD", name: "Amount" }, { k: "Distance_From_Home_km", name: "Distance" },
+    { k: "Tx_Count_Last_1H", name: "Burst" }, { k: "Account_Age_Days", name: "New account" },
+    { k: "Hour_of_Day", name: "Night time" }, { k: "Is_Foreign_IP", name: "Foreign IP" },
+  ];
+  function riskOf(k, v) {
+    const Q = M.charts.quantiles, med = (c, cls) => Q[c][cls][2];
+    if (Number.isNaN(v)) return null;
+    if (k === "Amount_IQD") return lpos(v, med(k, "normal"), med(k, "fraud"));
+    if (k === "Distance_From_Home_km") return lpos(v + 0.1, med(k, "normal") + 0.1, med(k, "fraud") + 0.1);
+    if (k === "Tx_Count_Last_1H") return clamp((v - 1) / (med(k, "fraud") - 1));
+    if (k === "Account_Age_Days") return clamp((Math.log(med(k, "normal") + 1) - Math.log(v + 1)) / (Math.log(med(k, "normal") + 1) - Math.log(med(k, "fraud") + 1)));
+    if (k === "Hour_of_Day") { const hr = M.charts.hour_rate; return clamp(hr[Math.round(v)] / Math.max(...hr)); }
+    if (k === "Is_Foreign_IP") return v ? 1 : 0;
+    return 0;
+  }
+  function valueOf(raw, k) {
+    if (k === "Is_Foreign_IP") return ip;
+    const v = raw[k] === "" ? NaN : Number(raw[k]);
+    const [lo, hi] = M.limits[k];
+    return Number.isNaN(v) || v < lo || v > hi ? NaN : v;
+  }
+
+  const RC = { x: 160, y: 150, r: 100 };
+  const pt = (i, t) => { const a = (-90 + i * 60) * Math.PI / 180, rr = RC.r * (0.06 + 0.94 * t); return [RC.x + rr * Math.cos(a), RC.y + rr * Math.sin(a)]; };
+  const poly = (ts) => ts.map((t, i) => pt(i, t).map((n) => n.toFixed(1)).join(",")).join(" ");
+  let radarNow = [0, 0, 0, 0, 0, 0], radarRaf = 0;
+  function radarBase() {
+    let g = "";
+    [0.25, 0.5, 0.75, 1].forEach((t) => (g += `<polygon points="${poly(Array(6).fill(t))}" fill="none" stroke="#ece6db" stroke-width="1"/>`));
+    AXES.forEach((a, i) => {
+      const [x, y] = pt(i, 1), [lx, ly] = pt(i, 1.22);
+      g += `<line x1="${RC.x}" y1="${RC.y}" x2="${x}" y2="${y}" stroke="#ece6db"/>`;
+      g += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#4a5263" font-family="Inter, sans-serif">${a.name}</text>`;
+    });
+    const typNormal = AXES.map((a) => riskOf(a.k, a.k === "Is_Foreign_IP" ? 0 : M.charts.quantiles[a.k].normal[2]) || 0);
+    g += `<polygon points="${poly(Array(6).fill(1))}" fill="rgba(184,69,47,.06)" stroke="#b8452f" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    g += `<polygon points="${poly(typNormal)}" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    g += `<polygon id="rShape" points="${poly(radarNow)}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += AXES.map((_, i) => `<circle id="rDot${i}" r="4.5" stroke="#fff" stroke-width="1.5"/>`).join("");
+    $("#radar").innerHTML = g;
+  }
+  function radarTo(target, fraud) {
+    const col = fraud ? "#b8452f" : "#2f6f5e";
+    const shape = $("#rShape");
+    shape.setAttribute("fill", fraud ? "rgba(184,69,47,.28)" : "rgba(47,111,94,.28)"); shape.setAttribute("stroke", col);
+    $("#radarKey").style.background = col;
+    cancelAnimationFrame(radarRaf);
+    const from = radarNow.slice(), t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - k, 3);
+      radarNow = from.map((f, i) => f + (target[i] - f) * e);
+      shape.setAttribute("points", poly(radarNow));
+      radarNow.forEach((v, i) => { const [x, y] = pt(i, v), d = $("#rDot" + i); d.setAttribute("cx", x); d.setAttribute("cy", y); d.setAttribute("fill", target[i] === null ? "#b08a3e" : col); });
+      if (k < 1) radarRaf = requestAnimationFrame(step);
+    };
+    radarRaf = requestAnimationFrame(step);
+  }
+
+  const SCALES = {
+    Amount_IQD: { name: "Amount", lo: 5000, hi: 6e6, log: true, fmt: (v) => fmt(v) + " IQD", ticks: ["5k", "6M"] },
+    Distance_From_Home_km: { name: "Distance from home", lo: 0.2, hi: 1000, log: true, fmt: (v) => fmt(v, 1) + " km", ticks: ["0.2 km", "1,000 km"] },
+    Tx_Count_Last_1H: { name: "Transactions in last hour", lo: 1, hi: 14, fmt: (v) => fmt(v), ticks: ["1", "14"] },
+    Account_Age_Days: { name: "Account age", lo: 0, hi: 1825, fmt: (v) => fmt(v) + " days", ticks: ["0", "5 years"] },
+    Hour_of_Day: { name: "Hour of day", lo: 0, hi: 23, fmt: (v) => String(v).padStart(2, "0") + ":00", ticks: ["00:00", "23:00"] },
+  };
+  const spos = (sc, v) => clamp(sc.log ? (Math.log(Math.max(v, sc.lo)) - Math.log(sc.lo)) / (Math.log(sc.hi) - Math.log(sc.lo)) : (v - sc.lo) / (sc.hi - sc.lo)) * 100;
+  function stripsBase() {
+    const Q = M.charts.quantiles;
+    const band = (sc, q, cls) => `<i class="band ${cls}" style="left:${spos(sc, q[0])}%;width:${Math.max(1.2, spos(sc, q[4]) - spos(sc, q[0]))}%"></i>
+      <i class="band ${cls} core" style="left:${spos(sc, q[1])}%;width:${Math.max(1.2, spos(sc, q[3]) - spos(sc, q[1]))}%"></i>`;
+    const ipr = M.charts.foreign_ip_rate;
+    $("#strips").innerHTML = Object.entries(SCALES).map(([k, sc]) => `<div class="strip">
+        <div class="strip-top"><span>${sc.name}</span><b id="sv_${k}"></b></div>
+        <div class="track">${band(sc, Q[k].normal, "n")}${band(sc, Q[k].fraud, "f")}<span class="marker" id="sm_${k}"></span></div>
+        <div class="axis"><span>${sc.ticks[0]}</span><span>${sc.ticks[1]}</span></div></div>`).join("") +
+      `<div class="strip"><div class="strip-top"><span>IP address</span><b id="sv_ip"></b></div>
+        <div class="ipbars"><div class="ipbar" id="ipL"><b>${Math.round((1 - ipr.fraud) * 100)}% of fraud</b>used a local IP</div><div class="ipbar" id="ipF"><b>${Math.round(ipr.fraud * 100)}% of fraud</b>used a foreign IP · only ${Math.round(ipr.normal * 100)}% of normal</div></div></div>`;
+  }
+  function drawProfile(raw, fraud) {
+    const target = AXES.map((a) => { const r = riskOf(a.k, valueOf(raw, a.k)); return r === null ? null : r; });
+    radarTo(target.map((t) => (t === null ? 0 : t)), fraud);
+    Object.entries(SCALES).forEach(([k, sc], i) => {
+      const v = valueOf(raw, k), m = $("#sm_" + k), lab = $("#sv_" + k);
+      if (Number.isNaN(v)) { m.classList.add("off"); lab.className = "miss"; lab.textContent = "missing, filled from training data"; return; }
+      m.classList.remove("off"); m.style.left = spos(sc, v) + "%";
+      const r = riskOf(k, v);
+      lab.className = r >= 0.5 ? "hot" : "ok"; lab.textContent = sc.fmt(v);
+    });
+    $("#ipL").classList.toggle("on", !ip); $("#ipF").classList.toggle("on", !!ip);
+    $("#sv_ip").className = ip ? "hot" : "ok"; $("#sv_ip").textContent = ip ? "Foreign" : "Local";
+  }
+
+  /* ---------- results: scatter, clock, cities ---------- */
+  function openInChecker(t) {
+    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on"));
+    location.hash = "#checker";
+    setTimeout(() => fillForm(t.row), 60);
+  }
+  function resultsExtras() {
+    const T = M.test_predictions;
+    const el = $("#scatter");
+    const usable = T.filter((t) => t.row.Amount_IQD && t.row.Distance_From_Home_km !== null && t.row.Distance_From_Home_km !== undefined);
+    $("#scatterNote").textContent = `${T.length - usable.length} with a missing amount or distance not shown`;
+    const draw = () => {
+      const W = el.clientWidth, H = el.clientHeight, small = W < 480;
+      const L = small ? 42 : 56, Rg = 10, Tp = 10, B = 36;
+      const lx = (v) => L + (Math.log10(Math.max(v, 0.2)) - Math.log10(0.2)) / (Math.log10(1000) - Math.log10(0.2)) * (W - L - Rg);
+      const ly = (v) => Tp + (1 - (Math.log10(Math.max(v, 5000)) - Math.log10(5000)) / (Math.log10(6e6) - Math.log10(5000))) * (H - Tp - B);
+      let g = `<rect x="${lx(100)}" y="${ly(6e6)}" width="${lx(1000) - lx(100)}" height="${ly(5e5) - ly(6e6)}" rx="8" fill="rgba(184,69,47,.07)" stroke="rgba(184,69,47,.35)" stroke-dasharray="4 4"/>
+        <text x="${lx(1000) - 6}" y="${ly(5e5) + 18}" text-anchor="end" font-size="12" font-weight="600" fill="#b8452f" font-family="Inter, sans-serif">fraud zone</text>`;
+      [[1e4, "10k"], [1e5, "100k"], [1e6, "1M"]].forEach(([v, t]) => (g += `<line x1="${L}" x2="${W - Rg}" y1="${ly(v)}" y2="${ly(v)}" stroke="#ece6db"/><text x="${L - 8}" y="${ly(v) + 4}" text-anchor="end" font-size="11" fill="#7b8191" font-family="JetBrains Mono, monospace">${t}</text>`));
+      [[1, "1"], [10, "10"], [100, "100"], [1000, "1,000 km"]].forEach(([v, t]) => (g += `<line x1="${lx(v)}" x2="${lx(v)}" y1="${Tp}" y2="${H - B}" stroke="#ece6db"/><text x="${lx(v)}" y="${H - B + 16}" text-anchor="${v === 1000 ? "end" : "middle"}" font-size="11" fill="#7b8191" font-family="JetBrains Mono, monospace">${t}</text>`));
+      if (!small) g += `<text x="${L - 44}" y="${(Tp + H - B) / 2}" transform="rotate(-90 ${L - 44} ${(Tp + H - B) / 2})" text-anchor="middle" font-size="11.5" fill="#4a5263" font-family="Inter, sans-serif">amount, IQD</text>`;
+      g += `<text x="${(L + W) / 2}" y="${H - 2}" text-anchor="middle" font-size="11.5" fill="#4a5263" font-family="Inter, sans-serif">distance from home</text>`;
+      usable.slice().sort((a, b) => a.p - b.p).forEach((t, i) => {
+        const f = t.p >= 0.5;
+        g += `<circle class="dot" data-i="${T.indexOf(t)}" cx="${lx(t.row.Distance_From_Home_km).toFixed(1)}" cy="${ly(t.row.Amount_IQD).toFixed(1)}" r="5.5" fill="${f ? "#b8452f" : "#2f6f5e"}" fill-opacity=".8" stroke="#fff" stroke-width="1.2"><title>${t.id} · ${fmt(t.row.Amount_IQD)} IQD · ${fmt(t.row.Distance_From_Home_km, 1)} km · fraud ${(t.p * 100).toFixed(0)}%</title></circle>`;
+      });
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of amount against distance for test payments">${g}</svg>`;
+    };
+    new ResizeObserver(draw).observe(el);
+    el.addEventListener("click", (e) => { const d = e.target.closest("circle.dot"); if (d) openInChecker(T[d.dataset.i]); });
+
+    // clock
+    const cx = 140, cy = 140;
+    const at = (h, r) => { const a = (h / 24 * 360 - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const arc = (h0, h1, r) => { const [x0, y0] = at(h0, r), [x1, y1] = at(h1, r); return `M${cx},${cy} L${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1} Z`; };
+    let c = `<circle cx="${cx}" cy="${cy}" r="118" fill="#fffdf9" stroke="#ddd5c7"/>
+      <path d="${arc(-0.5, 5.5, 118)}" fill="rgba(29,36,51,.06)"/>
+      <circle cx="${cx}" cy="${cy}" r="40" fill="none" stroke="#ece6db"/><circle cx="${cx}" cy="${cy}" r="75" fill="none" stroke="#ece6db" stroke-dasharray="3 3"/>`;
+    for (let h = 0; h < 24; h++) { const [x0, y0] = at(h, 112), [x1, y1] = at(h, h % 6 ? 116 : 108); c += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#7b8191" stroke-width="${h % 6 ? 1 : 2}"/>`; }
+    [[0, "00"], [6, "06"], [12, "12"], [18, "18"]].forEach(([h, t]) => { const [x, y] = at(h, 132); c += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#4a5263" font-family="JetBrains Mono, monospace">${t}</text>`; });
+    const byHour = {};
+    T.forEach((t, i) => { const h = t.row.Hour_of_Day; (byHour[h] = byHour[h] || []).push(i); });
+    T.forEach((t, i) => {
+      const list = byHour[t.row.Hour_of_Day], k = list.indexOf(i);
+      const h = t.row.Hour_of_Day + (k - (list.length - 1) / 2) * Math.min(0.12, 0.8 / list.length);
+      const [x, y] = at(h, 30 + t.p * 72 + (k % 3) * 4);
+      const f = t.p >= 0.5;
+      c += `<circle class="dot" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${f ? 5 : 3.5}" fill="${f ? "#b8452f" : "#2f6f5e"}" fill-opacity="${f ? .9 : .55}" stroke="#fff" stroke-width="1"><title>${t.id} · ${String(t.row.Hour_of_Day).padStart(2, "0")}:00 · fraud ${(t.p * 100).toFixed(0)}%</title></circle>`;
+    });
+    c += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10" fill="#7b8191" font-family="Inter, sans-serif">safe</text>`;
+    $("#clock").innerHTML = c;
+    $("#clock").addEventListener("click", (e) => { const d = e.target.closest("circle.dot"); if (d) openInChecker(T[d.dataset.i]); });
+
+    // cities
+    const cities = {};
+    T.forEach((t) => { const k = t.row.City; cities[k] = cities[k] || { n: 0, f: 0 }; cities[k].n++; if (t.p >= 0.5) cities[k].f++; });
+    const list = Object.entries(cities).sort((a, b) => b[1].n - a[1].n), max = list[0][1].n;
+    $("#cities").innerHTML = list.map(([k, v]) => `<div class="city"><span>${k}</span><div class="cb"><i data-w="${(v.f / max * 100).toFixed(1)}" style="background:var(--fraud)"></i><i data-w="${((v.n - v.f) / max * 100).toFixed(1)}" style="background:#c9b9a0"></i></div><code>${v.f} / ${v.n}</code></div>`).join("");
+  }
+
+  /* numbers count up when a tab opens */
+  function countUp(scope) {
+    document.querySelectorAll(scope + " .stat b, " + scope + " .metrics b").forEach((el) => {
+      const final = el.dataset.final || el.textContent.trim();
+      el.dataset.final = final;
+      const m = final.match(/^([^0-9]*)([0-9][0-9,]*\.?[0-9]*)(.*)$/);
+      if (!m) return;
+      const target = parseFloat(m[2].replace(/,/g, "")), dec = (m[2].split(".")[1] || "").length, comma = m[2].includes(",");
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3), v = target * e;
+        el.textContent = m[1] + (comma ? v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + m[3];
+        if (k < 1) requestAnimationFrame(step); else el.textContent = final;
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   /* ---------- charts ---------- */
@@ -611,6 +865,7 @@
     $("#probHist").innerHTML = ph.map((n, i) => `<div class="col"><b>${n || ""}</b><i data-h="${(n / pmax * 88).toFixed(1)}" style="background:${i >= 5 ? "var(--fraud)" : "var(--safe)"}"></i></div>`).join("");
     $("#probTicks").innerHTML = ph.map((_, i) => `<span>${i * 10}%+</span>`).join("");
 
+    resultsExtras();
     // data
     const ch = C.cleaning;
     $("#cDup").textContent = ch.duplicates;
@@ -648,11 +903,22 @@
     charts();
     window.RAQIB_MODEL = M;
     RaqibUpload.init();
+    const TP = M.test_predictions.map((t, i) => ({ t, i }));
+    const opt = (o) => `<option value="${o.i}">${o.t.id} · ${o.t.row.City} · ${Math.round(o.t.p * 100)}% fraud</option>`;
+    $("#testPick").innerHTML += `<optgroup label="Flagged as fraud">${TP.filter((o) => o.t.p >= .5).sort((a, b) => b.t.p - a.t.p).map(opt).join("")}</optgroup>` +
+      `<optgroup label="Normal">${TP.filter((o) => o.t.p < .5).map(opt).join("")}</optgroup>`;
+    const loadTest = (i) => { document.querySelectorAll("#presets .chip").forEach((c) => c.classList.remove("on")); $("#testPick").value = i; fillForm(M.test_predictions[i].row); };
+    $("#testPick").addEventListener("change", (e) => { if (e.target.value !== "") loadTest(Number(e.target.value)); });
+    const pickRand = (f) => { const l = TP.filter((o) => (o.t.p >= .5) === f); loadTest(l[Math.floor(Math.random() * l.length)].i); };
+    $("#randF").addEventListener("click", () => pickRand(true));
+    $("#randN").addEventListener("click", () => pickRand(false));
+    radarBase();
+    stripsBase();
     fillForm(PRESETS.normal);
     show();
   }
 
-  document.querySelectorAll("#form input, #form select").forEach((el) => el.addEventListener("input", () => { document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on")); run(); }));
+  document.querySelectorAll("#form input, #form select:not(#testPick)").forEach((el) => el.addEventListener("input", () => { if ($("#testPick")) $("#testPick").value = ""; document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on")); run(); }));
   document.querySelectorAll("#ip button").forEach((b) => b.addEventListener("click", () => {
     ip = Number(b.dataset.v);
     document.querySelectorAll("#ip button").forEach((x) => x.classList.toggle("on", x === b));
