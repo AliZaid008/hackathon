@@ -2,586 +2,539 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raqib — Fraud detection for Iraqi e-payments</title>
-<meta name="claude:search" content="A hackathon demo page for detecting fraud in electronic payments. Visitors enter a transaction and see a live fraud probability from a Random Forest, with a gauge, tree votes and the signals behind the verdict. It also lists 120 test predictions in a searchable table and summarises the data cleaning and model comparison. Light paper-toned layout with serif headings, like a fintech risk dashboard.">
-
-<meta name="description" content="Track 2 hackathon project: a Random Forest that flags fraudulent electronic payments in Iraq, with a live transaction checker.">
+<meta name="claude:search" content="A hackathon demo for detecting fraud in electronic payments, split into four tabs: a live transaction checker, downloadable test results, data and cleaning charts, and model comparison. Visitors enter a payment and get a fraud probability from a Random Forest with the signals behind it. Light paper-toned layout with serif headings and simple bar charts, like a fintech risk dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #f5f1ea;
-    --paper-2: #ece6db;
-    --card: #fffdf9;
-    --ink: #1d2433;
-    --ink-2: #4a5263;
-    --ink-3: #7b8191;
-    --line: #ddd5c7;
-    --safe: #2f6f5e;
-    --safe-soft: #e1ede7;
-    --fraud: #b8452f;
-    --fraud-soft: #f6e2db;
-    --gold: #b08a3e;
-    --radius: 14px;
-    --serif: "Fraunces", Georgia, "Times New Roman", serif;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --paper: #f5f1ea; --paper-2: #ece6db; --card: #fffdf9;
+    --ink: #1d2433; --ink-2: #4a5263; --ink-3: #7b8191; --line: #ddd5c7;
+    --safe: #2f6f5e; --safe-soft: #e1ede7; --fraud: #b8452f; --fraud-soft: #f6e2db; --gold: #b08a3e;
+    --r: 14px;
+    --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
     --ease: cubic-bezier(.22, .8, .24, 1);
   }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
-  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
   a { color: inherit; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  h2 { font: 400 clamp(28px, 3.6vw, 40px)/1.08 var(--serif); letter-spacing: -.015em; margin: 0; }
+  h3 { font: 600 13px/1.3 var(--sans); margin: 0 0 4px; }
+  .sub { color: var(--ink-3); font-size: 13px; margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; }
 
-  /* nav */
-  header.nav {
-    position: sticky; top: 0; z-index: 20;
-    background: color-mix(in srgb, var(--paper) 86%, transparent);
-    backdrop-filter: saturate(1.4) blur(10px);
-    border-bottom: 1px solid transparent; transition: border-color .3s var(--ease);
-  }
-  header.nav.scrolled { border-bottom-color: var(--line); }
-  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 22px; font-weight: 600; text-decoration: none; }
-  .brand-mark { width: 26px; height: 26px; }
-  .nav nav { display: flex; gap: 4px; }
-  .nav nav a {
-    text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 14px;
-    padding: 8px 14px; border-radius: 999px; transition: background .25s var(--ease), color .25s var(--ease);
-  }
-  .nav nav a:hover, .nav nav a.active { background: var(--paper-2); color: var(--ink); }
+  /* top bar + tabs */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 70px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 22px var(--serif); text-decoration: none; }
+  .brand small { font: 400 13px var(--sans); color: var(--ink-3); margin-left: 4px; }
+  .tabs { position: relative; display: flex; background: var(--paper-2); border-radius: 999px; padding: 4px; }
+  .tabs a { position: relative; z-index: 1; text-decoration: none; font: 500 14px var(--sans); color: var(--ink-2); padding: 9px 18px; border-radius: 999px; transition: color .3s var(--ease); white-space: nowrap; }
+  .tabs a.on { color: var(--paper); }
+  .tabs .pill { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--ink); transition: transform .45s var(--ease), width .45s var(--ease); }
 
-  /* hero */
-  .hero { padding: 64px 0 40px; }
-  .eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
-  .hero h1 {
-    font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 72px);
-    line-height: 1.02; letter-spacing: -.02em; margin: 18px 0 18px; max-width: 15ch;
-  }
-  .hero h1 em { font-style: italic; color: var(--fraud); }
-  .hero p.lede { font-size: 18px; color: var(--ink-2); max-width: 60ch; margin: 0; }
-  .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: end; }
-  .hero-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
-    font: 600 14px/1 var(--sans); padding: 14px 20px; border-radius: 999px; text-decoration: none;
-    transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
-  }
-  .btn-primary { background: var(--ink); color: var(--paper); box-shadow: 0 6px 18px -8px rgba(29,36,51,.6); }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(29,36,51,.6); }
-  .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-  .btn-ghost:hover { background: var(--card); }
-  .btn svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
-  .btn:hover svg { transform: translateX(3px); }
-
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .stat { background: var(--card); padding: 22px 22px 20px; }
-  .stat b { display: block; font: 400 38px/1 var(--serif); letter-spacing: -.02em; }
-  .stat span { display: block; margin-top: 8px; color: var(--ink-3); font-size: 13px; }
-  .stat.accent b { color: var(--fraud); }
-
-  /* ticker of flagged ids */
-  .ticker { margin-top: 44px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; white-space: nowrap; padding: 12px 0; }
-  .ticker-track { display: inline-flex; gap: 36px; animation: slide 60s linear infinite; font: 500 13px/1 var(--mono); color: var(--ink-2); }
-  .ticker-track span i { font-style: normal; color: var(--fraud); margin-right: 6px; }
-  @keyframes slide { to { transform: translateX(-50%); } }
-
-  section { padding: 72px 0; }
-  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
-  .sec-head h2 { font: 400 clamp(30px, 4vw, 44px)/1.05 var(--serif); letter-spacing: -.015em; margin: 10px 0 0; }
-  .sec-head p { color: var(--ink-2); max-width: 46ch; margin: 0; }
+  main { padding: 48px 0 56px; min-height: calc(100vh - 130px); }
+  .view { display: none; }
+  .view.on { display: block; animation: enter .55s var(--ease); }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .view-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+  .view-head p { margin: 0; color: var(--ink-2); max-width: 52ch; }
 
   /* checker */
-  .checker { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
-  .chip {
-    border: 1px solid var(--line); background: var(--paper); color: var(--ink-2);
-    font: 500 13px/1 var(--sans); padding: 9px 14px; border-radius: 999px; cursor: pointer;
-    transition: all .25s var(--ease);
-  }
+  .checker { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .chip { border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); font: 500 13px var(--sans); padding: 9px 14px; border-radius: 999px; cursor: pointer; transition: all .25s var(--ease); }
   .chip:hover { border-color: var(--ink-3); color: var(--ink); }
   .chip.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 16px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
   .field label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
   .field label small { font-weight: 400; color: var(--ink-3); }
-  .field input, .field select {
-    width: 100%; font: 500 14px var(--sans); color: var(--ink); background: var(--paper);
-    border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; outline: none;
-    transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
-  }
+  .field input, .field select { width: 100%; font: 500 16px var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s; }
   .field input:focus, .field select:focus { border-color: var(--ink-2); background: #fff; box-shadow: 0 0 0 3px rgba(29,36,51,.08); }
-  .field input.flash, .field select.flash { animation: flash .8s var(--ease); }
-  @keyframes flash { 0% { background: #f3e6c8; } 100% { background: var(--paper); } }
   .toggle { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
-  .toggle button { flex: 1; border: 0; background: transparent; font: 500 13.5px var(--sans); color: var(--ink-2); padding: 8px; border-radius: 7px; cursor: pointer; transition: all .25s var(--ease); }
+  .toggle button { flex: 1; border: 0; background: transparent; font: 500 14px var(--sans); color: var(--ink-2); padding: 8px; border-radius: 7px; cursor: pointer; transition: all .25s var(--ease); }
   .toggle button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .form-foot { margin-top: 18px; font-size: 12.5px; color: var(--ink-3); }
-  .profile { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
-  .profile h4 { margin: 0 0 12px; font: 600 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  .profile h4 small { display: block; letter-spacing: 0; text-transform: none; font: 400 12.5px var(--sans); }
-  .prow { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); font-size: 13.5px; }
-  .prow.head { border-top: 0; padding: 0 0 4px; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-  .prow b { font: 500 13px var(--mono); }
-  .prow b.n { color: var(--safe); } .prow b.f { color: var(--fraud); }
+  .hint { margin: 18px 0 0; font-size: 12.5px; color: var(--ink-3); }
+  .field .err { display: block; min-height: 0; font-size: 12px; font-weight: 500; color: var(--fraud); margin-top: 5px; }
+  .field .err:empty { display: none; }
+  .field input.bad { border-color: var(--fraud); background: #fdf3ef; box-shadow: 0 0 0 3px rgba(184,69,47,.12); }
+  .result.blocked { background: var(--card); border-color: var(--line); }
+  .result.blocked .gauge, .result.blocked .prob, .result.blocked .votes, .result.blocked .signals { opacity: .25; filter: grayscale(1); }
+  .fixmsg { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--fraud-soft); color: var(--fraud); font-size: 13.5px; font-weight: 500; }
+  .fixmsg:empty { display: none; }
 
-  .result { display: flex; flex-direction: column; position: relative; overflow: hidden; transition: background .5s var(--ease), border-color .5s var(--ease); }
-  .result.is-fraud { background: linear-gradient(180deg, var(--fraud-soft), var(--card) 60%); border-color: #e6c2b6; }
-  .result.is-safe { background: linear-gradient(180deg, var(--safe-soft), var(--card) 60%); border-color: #c4dbd0; }
-  .result-top { display: flex; justify-content: space-between; align-items: center; }
-  .verdict-pill { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; border-radius: 999px; transition: all .4s var(--ease); }
-  .is-fraud .verdict-pill { background: var(--fraud); color: #fff; }
-  .is-safe .verdict-pill { background: var(--safe); color: #fff; }
-  .gauge { width: 100%; max-width: 340px; margin: 10px auto 0; display: block; }
-  .gauge .track { stroke: var(--paper-2); }
-  .gauge .arc { transition: stroke-dashoffset 1s var(--ease), stroke .5s var(--ease); }
-  .gauge .needle { transform-origin: 170px 170px; transition: transform 1s var(--ease); }
-  .prob { text-align: center; margin-top: -78px; }
-  .prob b { font: 400 54px/1 var(--serif); letter-spacing: -.03em; }
+  .result { transition: background .5s var(--ease), border-color .5s var(--ease); }
+  .result.fraud { background: linear-gradient(180deg, var(--fraud-soft), var(--card) 55%); border-color: #e6c2b6; }
+  .result.safe { background: linear-gradient(180deg, var(--safe-soft), var(--card) 55%); border-color: #c4dbd0; }
+  .gauge { display: block; width: 100%; max-width: 320px; margin: 0 auto; }
+  .gauge .arc { transition: stroke-dashoffset 1s var(--ease), stroke .5s; }
+  .gauge .knob { transform-origin: 170px 170px; transition: transform 1s var(--ease); }
+  .prob { text-align: center; margin-top: -74px; }
+  .prob b { font: 400 52px/1 var(--serif); letter-spacing: -.03em; }
   .prob span { display: block; color: var(--ink-3); font-size: 13px; margin-top: 4px; }
-  .verdict { text-align: center; font: 400 24px/1.2 var(--serif); margin: 18px 0 4px; }
-  .votes { text-align: center; color: var(--ink-2); font-size: 13.5px; }
-  .forest { display: grid; grid-template-columns: repeat(40, 1fr); gap: 2px; margin: 18px 0 6px; }
-  .forest i { aspect-ratio: 1; border-radius: 2px; background: var(--safe); opacity: .75; transition: background .5s var(--ease); }
-  .forest i.f { background: var(--fraud); opacity: .9; }
-  .signals { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .signals h4 { grid-column: 1 / -1; }
-  .signals h4, .notes h4 { margin: 0 0 4px; font: 600 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  .sig { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; padding: 9px 12px; border-radius: 9px; background: rgba(255,255,255,.6); border: 1px solid var(--line); }
-  .sig em { font-style: normal; font: 500 12px var(--mono); color: var(--ink-3); }
+  .verdict { text-align: center; font: 400 24px/1.2 var(--serif); margin: 16px 0 12px; }
+  .votes { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+  .votes .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--safe); overflow: hidden; }
+  .votes .bar i { display: block; height: 100%; background: var(--fraud); transition: width .9s var(--ease); }
+  .signals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+  .sig { padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,.65); border: 1px solid var(--line); font-size: 13.5px; }
+  .sig small { display: block; color: var(--ink-3); font-size: 12px; }
   .sig.hot { border-color: #e2b3a4; }
-  .sig .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: var(--safe); vertical-align: middle; }
-  .sig.hot .dot { background: var(--fraud); }
-  .notes { margin-top: 14px; font-size: 13px; color: var(--ink-2); }
-  .notes ul { margin: 6px 0 0; padding-left: 18px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: middle; background: var(--safe); }
+  .hot .dot { background: var(--fraud); } .miss .dot { background: var(--gold); }
+  .notes { margin: 14px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); }
 
-  /* test table */
-  .table-tools { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
-  .search { flex: 1; min-width: 200px; position: relative; }
-  .search input { width: 100%; font: 500 14px var(--sans); border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 11px 16px 11px 40px; outline: none; }
-  .search input:focus { border-color: var(--ink-2); }
-  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; color: var(--ink-3); }
-  .seg { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 4px; }
-  .seg button { border: 0; background: transparent; font: 500 13px var(--sans); padding: 8px 14px; border-radius: 999px; color: var(--ink-2); cursor: pointer; transition: all .25s var(--ease); }
-  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-  .seg button b { font-weight: 600; margin-left: 4px; color: var(--ink-3); }
-  .table-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .table-scroll { max-height: 560px; overflow: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  thead th { position: sticky; top: 0; background: var(--paper-2); text-align: left; font: 600 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding: 12px; z-index: 1; }
-  tbody td { padding: 11px 12px; border-top: 1px solid var(--line); white-space: nowrap; }
-  tbody tr { cursor: pointer; transition: background .2s var(--ease); }
-  tbody tr:hover { background: #faf5ec; }
-  td.num { font-family: var(--mono); font-size: 12.5px; text-align: right; }
-  th.num { text-align: right; }
-  .tag { font: 600 11px var(--mono); letter-spacing: .05em; padding: 4px 8px; border-radius: 6px; }
-  .tag.f { background: var(--fraud-soft); color: var(--fraud); }
-  .tag.n { background: var(--safe-soft); color: var(--safe); }
-  .pbar { display: flex; align-items: center; gap: 10px; min-width: 130px; }
-  .pbar div { flex: 1; height: 6px; background: var(--paper-2); border-radius: 3px; overflow: hidden; }
-  .pbar div i { display: block; height: 100%; border-radius: 3px; }
-  .pbar code { font: 500 12px var(--mono); width: 38px; text-align: right; }
-  .table-foot { padding: 12px 16px; font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat b { display: block; font: 400 38px/1 var(--serif); letter-spacing: -.02em; }
+  .stat span { display: block; margin-top: 8px; color: var(--ink-3); font-size: 13px; }
+  .stat.f b { color: var(--fraud); } .stat.n b { color: var(--safe); }
 
-  /* method */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-  .step:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -22px rgba(29,36,51,.5); }
-  .step .n { font: 500 12px var(--mono); color: var(--gold); }
-  .step h3 { font: 400 22px/1.15 var(--serif); margin: 10px 0 10px; }
-  .step p { margin: 0 0 12px; color: var(--ink-2); font-size: 13.5px; }
-  .step ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-  .step li { font-size: 13px; display: flex; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 6px; }
-  .step li b { font: 500 12.5px var(--mono); color: var(--ink); }
-  .spell { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 20px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .mt { margin-top: 20px; }
+
+  /* downloads */
+  .dl { display: flex; flex-direction: column; gap: 12px; }
+  .file { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); text-decoration: none; transition: transform .3s var(--ease), border-color .3s, background .3s; }
+  .file:hover { transform: translateY(-2px); border-color: var(--ink-3); background: #fff; }
+  .file svg { width: 34px; height: 34px; flex: none; }
+  .file b { display: block; font-size: 14px; }
+  .file span { color: var(--ink-3); font-size: 12.5px; }
+  .file em { margin-left: auto; font: 600 13px var(--sans); font-style: normal; background: var(--ink); color: var(--paper); padding: 9px 14px; border-radius: 999px; white-space: nowrap; }
+
+  /* charts */
+  .donut { display: block; width: 210px; margin: 18px auto 0; }
+  .legend { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--ink-2); margin-top: 14px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .cols { display: flex; align-items: flex-end; gap: 6px; height: 190px; padding-top: 8px; border-bottom: 1px solid var(--line); }
+  .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
+  .col i { display: block; width: 100%; border-radius: 4px 4px 0 0; min-height: 2px; transition: height .9s var(--ease); }
+  .col b { font: 500 11px var(--mono); color: var(--ink-2); }
+  .ticks { display: flex; gap: 6px; margin-top: 6px; }
+  .ticks span { flex: 1; text-align: center; font: 11px var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; }
+  .pair { flex: 1; display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+  .pair i { flex: 1; border-radius: 3px 3px 0 0; min-height: 1px; transition: height .9s var(--ease); }
+  .hours { gap: 3px; height: 150px; }
+  .hours .col i { border-radius: 3px 3px 0 0; }
+  #tHour span { overflow: visible; visibility: visible !important; }
+  .hbar { display: grid; grid-template-columns: 210px 1fr 54px; gap: 12px; align-items: center; font-size: 13.5px; padding: 7px 0; }
+  .hbar div { height: 12px; background: var(--paper-2); border-radius: 6px; overflow: hidden; }
+  .hbar div i { display: block; height: 100%; border-radius: 6px; background: var(--ink-3); transition: width 1s var(--ease); }
+  .hbar.best div i { background: var(--gold); }
+  .hbar.best span { font-weight: 600; }
+  .hbar code { font: 500 12.5px var(--mono); text-align: right; }
+  .axis-note { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+
+  .steps .card { padding: 20px; }
+  .steps .n { font: 500 12px var(--mono); color: var(--gold); }
+  .steps h4 { font: 400 21px/1.15 var(--serif); margin: 8px 0 8px; }
+  .steps p { margin: 0 0 10px; color: var(--ink-2); font-size: 13.5px; }
+  .big { font: 400 34px/1 var(--serif); }
+  .spell { display: flex; flex-wrap: wrap; gap: 5px; }
   .spell code { font: 11.5px var(--mono); background: var(--paper); border: 1px solid var(--line); padding: 2px 6px; border-radius: 5px; color: var(--ink-2); }
   .spell code.ok { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-  .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-top: 24px; }
-  .models td:first-child { font-weight: 500; }
-  .models tr.best td { background: #f8f0dd; }
-  .models tr.best td:first-child::after { content: "chosen"; font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-left: 8px; background: var(--gold); color: #fff; padding: 3px 6px; border-radius: 4px; }
-  .models tbody tr { cursor: default; }
-  .imp { display: grid; gap: 10px; }
-  .imp-row { display: grid; grid-template-columns: 150px 1fr 44px; gap: 10px; align-items: center; font-size: 13px; }
-  .imp-row div { height: 10px; background: var(--paper-2); border-radius: 5px; overflow: hidden; }
-  .imp-row div i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 5px; transition: width 1.2s var(--ease); }
-  .imp-row code { font: 12px var(--mono); color: var(--ink-3); text-align: right; }
-  .compare { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); margin-top: 24px; }
-  .compare div { background: var(--card); padding: 18px 20px; }
-  .compare small { display: block; color: var(--ink-3); font-size: 12.5px; }
-  .compare b { font: 400 26px/1.1 var(--serif); }
-  .compare b.f { color: var(--fraud); }
-  .compare b.n { color: var(--safe); }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .metrics div { background: var(--card); padding: 20px; }
+  .metrics b { display: block; font: 400 34px/1 var(--serif); }
+  .metrics span { color: var(--ink-3); font-size: 13px; }
 
-  footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .mbar { display: none; }
+  @media (max-width: 920px) {
+    .mbar { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 14px; color: #fff; background: var(--safe); box-shadow: 0 10px 28px -10px rgba(0,0,0,.45); border: 0; font: 600 15px var(--sans); text-align: left;
+      transition: transform .35s var(--ease), background .35s var(--ease); }
+    .mbar.fraud { background: var(--fraud); } .mbar.blocked { background: var(--ink-2); }
+    .mbar b { font: 400 24px/1 var(--serif); margin-left: auto; }
+    .mbar.away { transform: translateY(140%); }
+    #v-checker { padding-bottom: 70px; }
+  }
+  footer { border-top: 1px solid var(--line); padding: 22px 0 30px; color: var(--ink-3); font-size: 13px; }
 
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-  .reveal.in { opacity: 1; transform: none; }
-
-  @media (max-width: 960px) {
-    .hero-grid, .checker, .two { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: repeat(2, 1fr); }
-    .compare { grid-template-columns: 1fr; }
-    .nav nav a:not(.keep) { display: none; }
+  @media (max-width: 920px) {
+    header .wrap { flex-direction: column; height: auto; padding-top: 12px; padding-bottom: 12px; gap: 10px; }
+    .brand small { display: none; }
+    .checker, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .grid4, .stats, .metrics { grid-template-columns: 1fr 1fr; }
+    .view-head { flex-direction: column; align-items: start; }
   }
   @media (max-width: 560px) {
-    .wrap { padding: 0 18px; }
-    .fields, .steps { grid-template-columns: 1fr; }
-    .sec-head { flex-direction: column; align-items: start; }
-    .imp-row { grid-template-columns: 110px 1fr 40px; }
+    .wrap { padding: 0 16px; }
+    .tabs { width: 100%; }
+    .tabs a { flex: 1; text-align: center; padding: 11px 6px; font-size: 14px; }
+    .chip { padding: 11px 14px; }
+    .toggle button { padding: 11px; }
+    .stats .stat b, .metrics b { font-size: 30px; }
+    .file em { display: none; }
+    .prob b { font-size: 46px; }
+    .fields, .signals { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr; }
+    .hbar { grid-template-columns: 1fr 44px; }
+    .hbar div { grid-column: 1 / -1; grid-row: 2; }
+    .ticks span:nth-child(even) { visibility: hidden; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    html { scroll-behavior: auto; }
-    .reveal { opacity: 1; transform: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<header class="nav" id="nav">
+<header>
   <div class="wrap">
-    <a class="brand" href="#top">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M16 16 L27 9" stroke="#b8452f" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#b8452f"/></svg>
-      Raqib
+    <a class="brand" href="#checker">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M16 16 L27 9" stroke="#b8452f" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#b8452f"/></svg>
+      Raqib <small>Fraud detection for Iraqi e-payments</small>
     </a>
-    <nav>
-      <a href="#checker" class="keep">Checker</a>
-      <a href="#results">Test results</a>
-      <a href="#method">Method</a>
+    <nav class="tabs" id="tabs">
+      <span class="pill" id="pill"></span>
+      <a href="#checker">Checker</a>
+      <a href="#results">Results</a>
+      <a href="#data">Data</a>
       <a href="#model">Model</a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-  <div class="wrap hero">
-    <div class="hero-grid">
-      <div>
-        <div class="eyebrow">Track 2 · Data &amp; AI Hackathon · University of Baghdad</div>
-        <h1>Catching <em>fraud</em> in Iraqi e-payments.</h1>
-        <p class="lede">A Random Forest trained on QiCard, ZainCash, FIB, AsiaHawala and Rafidain MasterCard transactions. It cleans messy input, scores every payment and explains which signals raised the alarm.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#checker">Check a transaction
-            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="btn btn-ghost" href="#results">See the 120 test predictions</a>
-        </div>
-      </div>
-      <div class="stats" id="stats">
-        <div class="stat"><b data-count="1.000" data-dec="3">0</b><span>F1-score, 5×5 cross-validation</span></div>
-        <div class="stat"><b data-count="1.000" data-dec="3">0</b><span>Recall · no fraud missed</span></div>
-        <div class="stat"><b data-count="600">0</b><span>clean training rows (from 615 raw)</span></div>
-        <div class="stat accent"><b id="flagCount">–</b><span>of 120 test payments flagged</span></div>
-      </div>
+<main class="wrap">
+
+  <!-- 1. checker -->
+  <section class="view" id="v-checker">
+    <div class="view-head">
+      <h2>Check a transaction</h2>
+      <p>Pick an example or type your own values. The trained model runs right here in the browser and scores it as you type.</p>
     </div>
-    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
-  </div>
-
-  <!-- checker -->
-  <section id="checker">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div><div class="eyebrow">01 · Live checker</div><h2>Score a transaction</h2></div>
-        <p>Runs the exact trained model in your browser, 400 trees, no server. Messy values like “Zain Cash” or a 999,999,999 IQD placeholder get cleaned the same way as in the notebook.</p>
-      </div>
-      <div class="checker reveal">
-        <form class="panel" id="form" autocomplete="off">
-          <div class="presets" id="presets">
-            <button type="button" class="chip on" data-preset="normal">Everyday purchase</button>
-            <button type="button" class="chip" data-preset="night">Night burst, far from home</button>
-            <button type="button" class="chip" data-preset="messy">Messy raw input</button>
-            <button type="button" class="chip" data-preset="travel">Big but legit trip</button>
-          </div>
-          <div class="fields">
-            <div class="field"><label for="City">City</label><select id="City"></select></div>
-            <div class="field"><label for="Payment_Method">Payment method</label><select id="Payment_Method"></select></div>
-            <div class="field"><label for="Merchant_Category">Merchant</label><select id="Merchant_Category"></select></div>
-            <div class="field"><label for="Device_Type">Device</label><select id="Device_Type"></select></div>
-            <div class="field"><label for="Amount_IQD">Amount <small>IQD</small></label><input id="Amount_IQD" type="number" step="any" placeholder="empty = missing"></div>
-            <div class="field"><label for="Hour_of_Day">Hour <small>0–23</small></label><input id="Hour_of_Day" type="number" min="0" max="23" step="1"></div>
-            <div class="field"><label for="Distance_From_Home_km">Distance from home <small>km</small></label><input id="Distance_From_Home_km" type="number" step="any" placeholder="empty = missing"></div>
-            <div class="field"><label for="Tx_Count_Last_1H">Transactions last hour</label><input id="Tx_Count_Last_1H" type="number" step="1" placeholder="empty = missing"></div>
-            <div class="field"><label for="Account_Age_Days">Account age <small>days</small></label><input id="Account_Age_Days" type="number" step="1" placeholder="empty = missing"></div>
-            <div class="field"><label>IP address</label>
-              <div class="toggle" id="ipToggle"><button type="button" data-v="0" class="on">Local</button><button type="button" data-v="1">Foreign</button></div>
-            </div>
-          </div>
-          <div class="form-foot">Scores update as you type. Leave a number empty to see how missing data is handled.</div>
-          <div class="profile">
-            <h4>What the training data looks like <small>median of 510 normal vs 90 fraud payments</small></h4>
-            <div class="prow head"><span></span><span>Normal</span><span>Fraud</span></div>
-            <div class="prow"><span>Amount</span><b class="n">128,800 IQD</b><b class="f">2,407,650 IQD</b></div>
-            <div class="prow"><span>Distance from home</span><b class="n">8.3 km</b><b class="f">459.8 km</b></div>
-            <div class="prow"><span>Transactions last hour</span><b class="n">1</b><b class="f">9</b></div>
-            <div class="prow"><span>Account age</span><b class="n">924 days</b><b class="f">68 days</b></div>
-            <div class="prow"><span>Hour of day</span><b class="n">14:00</b><b class="f">04:00</b></div>
-            <div class="prow"><span>Foreign IP share</span><b class="n">5%</b><b class="f">63%</b></div>
-          </div>
-        </form>
-
-        <div class="panel result" id="result" aria-live="polite">
-          <div class="result-top"><span class="eyebrow">Model verdict</span><span class="verdict-pill" id="pill">—</span></div>
-          <svg class="gauge" viewBox="0 0 340 190" aria-hidden="true">
-            <path class="track" d="M30 170 A140 140 0 0 1 310 170" fill="none" stroke-width="18" stroke-linecap="round"/>
-            <path id="arc" class="arc" d="M30 170 A140 140 0 0 1 310 170" fill="none" stroke-width="18" stroke-linecap="round" stroke="#2f6f5e" stroke-dasharray="440" stroke-dashoffset="440"/>
-            <text x="170" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#7b8191">0.5</text>
-            <g class="needle" id="needle"><circle cx="170" cy="30" r="11" fill="#fffdf9" stroke="#1d2433" stroke-width="3"/></g>
-          </svg>
-          <div class="prob"><b id="prob">0%</b><span>fraud probability</span></div>
-          <div class="verdict" id="verdict">—</div>
-          <div class="votes" id="votes"></div>
-          <div class="forest" id="forest" aria-hidden="true"></div>
-          <div class="signals" id="signals"></div>
-          <div class="notes" id="notes"></div>
+    <div class="checker">
+      <form class="card" id="form" autocomplete="off" onsubmit="return false">
+        <div class="presets" id="presets">
+          <button type="button" class="chip on" data-p="normal">Everyday purchase</button>
+          <button type="button" class="chip" data-p="night">Night burst, far from home</button>
+          <button type="button" class="chip" data-p="travel">Big but legit trip</button>
         </div>
+        <div class="fields">
+          <div class="field"><label for="City">City</label><select id="City"></select></div>
+          <div class="field"><label for="Payment_Method">Payment method</label><select id="Payment_Method"></select></div>
+          <div class="field"><label for="Merchant_Category">Merchant</label><select id="Merchant_Category"></select></div>
+          <div class="field"><label for="Device_Type">Device</label><select id="Device_Type"></select></div>
+          <div class="field"><label for="Amount_IQD">Amount <small>IQD</small></label><input id="Amount_IQD" type="number" min="1" max="50000000" step="any" inputmode="decimal"><small class="err"></small></div>
+          <div class="field"><label for="Hour_of_Day">Hour <small>0–23</small></label><input id="Hour_of_Day" type="number" min="0" max="23" step="1" inputmode="numeric"><small class="err"></small></div>
+          <div class="field"><label for="Distance_From_Home_km">Distance from home <small>km</small></label><input id="Distance_From_Home_km" type="number" min="0" max="2000" step="any" inputmode="decimal"><small class="err"></small></div>
+          <div class="field"><label for="Tx_Count_Last_1H">Transactions in last hour</label><input id="Tx_Count_Last_1H" type="number" min="1" max="100" step="1" inputmode="numeric"><small class="err"></small></div>
+          <div class="field"><label for="Account_Age_Days">Account age <small>days</small></label><input id="Account_Age_Days" type="number" min="0" max="7300" step="1" inputmode="numeric"><small class="err"></small></div>
+          <div class="field"><label>IP address</label><div class="toggle" id="ip"><button type="button" data-v="0" class="on">Local</button><button type="button" data-v="1">Foreign</button></div></div>
+        </div>
+        <p class="hint">Impossible values (negative, or beyond real-world limits) are rejected. A number left empty is treated as missing and filled from the training data.</p>
+      </form>
+
+      <div class="card result" id="result" aria-live="polite">
+        <svg class="gauge" viewBox="0 0 340 185" aria-hidden="true">
+          <path d="M30 170 A140 140 0 0 1 310 170" fill="none" stroke="#ece6db" stroke-width="18" stroke-linecap="round"/>
+          <path id="arc" class="arc" d="M30 170 A140 140 0 0 1 310 170" fill="none" stroke-width="18" stroke-linecap="round" stroke="#2f6f5e" stroke-dasharray="440" stroke-dashoffset="440"/>
+          <g class="knob" id="knob"><circle cx="170" cy="30" r="11" fill="#fffdf9" stroke="#1d2433" stroke-width="3"/></g>
+        </svg>
+        <div class="prob"><b id="prob">0%</b><span>fraud probability</span></div>
+        <div class="verdict" id="verdict">—</div>
+        <div class="votes"><span id="votesTxt"></span><div class="bar"><i id="votesBar" style="width:0"></i></div></div>
+        <div class="signals" id="signals"></div>
+        <ul class="notes" id="notes"></ul>
+        <p class="fixmsg" id="fixmsg"></p>
       </div>
     </div>
   </section>
 
-  <!-- results -->
-  <section id="results" style="background: var(--paper-2);">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div><div class="eyebrow">02 · Submission</div><h2>The 120 test transactions</h2></div>
-        <p>These are the predictions in <code>submission_track2.csv</code>. Click any row to load it into the checker and see why it was scored that way.</p>
+  <!-- 2. results -->
+  <section class="view" id="v-results">
+    <div class="view-head">
+      <h2>Test results</h2>
+      <p>The model scored all 120 transactions in the test file. Download the predictions below.</p>
+    </div>
+    <div class="stats">
+      <div class="card stat"><b>120</b><span>transactions scored</span></div>
+      <div class="card stat f"><b id="nFraud">–</b><span>flagged as fraud</span></div>
+      <div class="card stat n"><b id="nNormal">–</b><span>normal</span></div>
+      <div class="card stat"><b id="nSure">–</b><span>scored with over 90% confidence</span></div>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <h3>Fraud vs normal</h3><p class="sub">share of the 120 test payments</p>
+        <svg class="donut" id="donut" viewBox="0 0 120 120"></svg>
+        <div class="legend"><span><i style="background:var(--fraud)"></i>Fraud</span><span><i style="background:var(--safe)"></i>Normal</span></div>
       </div>
-      <div class="table-tools reveal">
-        <div class="search">
-          <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input id="q" placeholder="Search ID, city, payment method, merchant…">
-        </div>
-        <div class="seg" id="seg">
-          <button data-f="all" class="on">All<b id="cAll"></b></button>
-          <button data-f="fraud">Flagged<b id="cFraud"></b></button>
-          <button data-f="normal">Normal<b id="cNormal"></b></button>
-        </div>
+      <div class="card">
+        <h3>How sure the model is</h3><p class="sub">number of test payments by fraud probability</p>
+        <div class="cols" id="probHist"></div>
+        <div class="ticks" id="probTicks"></div>
+        <p class="axis-note">Almost every payment sits at one end, so the model is rarely unsure. Only 4 of the 120 fall between 10% and 90%.</p>
       </div>
-      <div class="table-card reveal">
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th>ID</th><th>Verdict</th><th>Probability</th><th>City</th><th>Payment</th><th>Merchant</th><th class="num">Amount</th><th class="num">km</th><th class="num">Tx/1h</th><th class="num">Age</th><th class="num">Hour</th><th>IP</th></tr></thead>
-            <tbody id="tbody"></tbody>
-          </table>
-        </div>
-        <div class="table-foot"><span id="showing"></span><span>Threshold 0.5 · blank cells were missing or invalid in the raw file</span></div>
+      <div class="card dl">
+        <h3>Download</h3><p class="sub" style="margin:0">CSV files that open in Excel or Google Sheets</p>
+        <a class="file" href="submission_track2.csv" download>
+          <svg viewBox="0 0 34 34" fill="none"><rect x="5" y="2" width="24" height="30" rx="4" fill="#e1ede7" stroke="#2f6f5e" stroke-width="1.6"/><path d="M11 12h12M11 17h12M11 22h7" stroke="#2f6f5e" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <div><b>submission_track2.csv</b><span>ID and 0/1 verdict, the competition file</span></div>
+        </a>
+        <a class="file" href="test_predictions_detailed.csv" download>
+          <svg viewBox="0 0 34 34" fill="none"><rect x="5" y="2" width="24" height="30" rx="4" fill="#f6e2db" stroke="#b8452f" stroke-width="1.6"/><path d="M11 12h12M11 17h12M11 22h7" stroke="#b8452f" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <div><b>test_predictions_detailed.csv</b><span>adds the probability and every input column</span></div>
+        </a>
+        <p class="hint" style="margin-top:4px">Want to see why one was flagged? Copy its values into the Checker tab.</p>
       </div>
     </div>
   </section>
 
-  <!-- method -->
-  <section id="method">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div><div class="eyebrow">03 · Method</div><h2>From messy CSV to a verdict</h2></div>
-        <p>Every rule is fixed in advance and applied the same way to training and test data. Gaps are filled inside the pipeline, so validation never leaks into training.</p>
-      </div>
-      <div class="steps">
-        <div class="step reveal">
-          <div class="n">STEP 1</div><h3>Remove duplicates</h3>
-          <p>Exact copies of the same transaction were dropped from training.</p>
-          <ul><li>Raw rows <b>615</b></li><li>Duplicates <b>15</b></li><li>Clean rows <b>600</b></li><li>Fraud share <b>15.0%</b></li></ul>
-        </div>
-        <div class="step reveal">
-          <div class="n">STEP 2</div><h3>Unify spellings</h3>
-          <p>27 ways of writing 7 cities, 18 ways of writing 5 payment methods.</p>
-          <div class="spell"><code>BAGHDAD</code><code>baghdad</code><code>"Baghdad "</code><code>بغداد</code><code class="ok">Baghdad</code></div>
-          <div class="spell" style="margin-top:8px"><code>Zain Cash</code><code>zaincash</code><code>ZAINCASH</code><code class="ok">ZainCash</code></div>
-        </div>
-        <div class="step reveal">
-          <div class="n">STEP 3</div><h3>Catch impossible values</h3>
-          <p>Values outside real-world limits become missing.</p>
-          <ul><li>Amount 999,999,999 / −25,000 <b>9</b></li><li>Distance 25,000 / −50 km <b>9</b></li><li>Account 99,999 / −15 days <b>7</b></li><li>Hour outside 0–23 <b>0</b></li></ul>
-        </div>
-        <div class="step reveal">
-          <div class="n">STEP 4</div><h3>Encode, scale, balance</h3>
-          <p>Median fill plus a 0/1 “was missing” flag, StandardScaler, one-hot encoding, and <code>class_weight='balanced'</code> for the 15% minority class.</p>
-          <ul><li>Features in <b>10</b></li><li>Model inputs <b>37</b></li><li>Imbalance <b>balanced / SMOTE</b></li></ul>
-        </div>
-      </div>
+  <!-- 3. data -->
+  <section class="view" id="v-data">
+    <div class="view-head">
+      <h2>The data and how it was cleaned</h2>
+      <p>615 training payments, 15% fraud, with deliberate mistakes. Every fix is a fixed rule, applied the same way to the test file.</p>
+    </div>
+    <div class="grid4 steps">
+      <div class="card"><div class="n">1 · Duplicates</div><h4>Removed copies</h4><p>Exact repeats of a transaction.</p><div class="big" id="cDup">15</div></div>
+      <div class="card"><div class="n">2 · Spellings</div><h4>Unified names</h4><p>27 city and 18 payment spellings.</p>
+        <div class="spell"><code>BAGHDAD</code><code>بغداد</code><code>"Baghdad "</code><code class="ok">Baghdad</code></div></div>
+      <div class="card"><div class="n">3 · Impossible values</div><h4>Set to missing</h4><p>Amounts like 999,999,999, distances of 25,000 km, accounts 99,999 days old.</p><div class="big" id="cBad">25</div></div>
+      <div class="card"><div class="n">4 · Gaps</div><h4>Filled + flagged</h4><p>Median fill plus a “was missing” flag, then scaling, one-hot and class balancing.</p><div class="big">~27<small style="font:13px var(--sans);color:var(--ink-3)"> per column</small></div></div>
+    </div>
 
-      <div class="compare reveal">
-        <div><small>Median amount</small><b class="n">128,800</b> vs <b class="f">2,407,650</b> IQD</div>
-        <div><small>Median distance from home</small><b class="n">8.3</b> vs <b class="f">459.8</b> km</div>
-        <div><small>Median account age</small><b class="n">924</b> vs <b class="f">68</b> days</div>
-      </div>
+    <div class="legend" style="justify-content:flex-start;margin:28px 0 12px"><span><i style="background:var(--safe)"></i>Normal payments</span><span><i style="background:var(--fraud)"></i>Fraud payments</span><span style="color:var(--ink-3)">share of each group, after cleaning</span></div>
+    <div class="grid2">
+      <div class="card"><h3>Amount</h3><p class="sub">fraud is almost always above 500,000 IQD</p><div class="cols" id="hAmount"></div><div class="ticks" id="tAmount"></div></div>
+      <div class="card"><h3>Distance from home</h3><p class="sub">fraud happens 100 km or more away</p><div class="cols" id="hDistance"></div><div class="ticks" id="tDistance"></div></div>
+      <div class="card"><h3>Account age</h3><p class="sub">fraud comes from accounts under 6 months old</p><div class="cols" id="hAge"></div><div class="ticks" id="tAge"></div></div>
+      <div class="card"><h3>Transactions in the last hour</h3><p class="sub">fraud comes in bursts of 4 or more</p><div class="cols" id="hTx"></div><div class="ticks" id="tTx"></div></div>
+    </div>
+    <div class="card mt">
+      <h3>Fraud rate by hour of day</h3><p class="sub">share of payments at each hour that were fraud, highest between midnight and 5 am</p>
+      <div class="cols hours" id="hHour"></div><div class="ticks" id="tHour"></div>
     </div>
   </section>
 
-  <!-- model -->
-  <section id="model" style="padding-top: 24px;">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div><div class="eyebrow">04 · Model selection</div><h2>Six candidates, one winner</h2></div>
-        <p>Scored with stratified 5-fold cross-validation repeated over 5 shuffles (25 folds). All six were also perfect on the 20% hold-out split, so the repeated CV decided.</p>
+  <!-- 4. model -->
+  <section class="view" id="v-model">
+    <div class="view-head">
+      <h2>The model</h2>
+      <p>Random Forest, 400 trees, balanced class weights, with missing-value flags. Picked from six candidates by repeated cross-validation (5 folds × 5 shuffles).</p>
+    </div>
+    <div class="metrics">
+      <div><b>1.000</b><span>F1-score</span></div>
+      <div><b>1.000</b><span>Precision · no false alarms</span></div>
+      <div><b>1.000</b><span>Recall · no fraud missed</span></div>
+      <div><b>1.000</b><span>Accuracy on the 20% hold-out</span></div>
+    </div>
+    <div class="grid2 mt">
+      <div class="card">
+        <h3>Six candidates compared</h3><p class="sub">cross-validated F1-score for the fraud class</p>
+        <div id="models"></div>
+        <p class="axis-note">Bars start at 0.97 so the small differences are visible.</p>
       </div>
-      <div class="two">
-        <div class="table-card reveal">
-          <table class="models">
-            <thead><tr><th>Model</th><th class="num">F1</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">ROC-AUC</th></tr></thead>
-            <tbody>
-              <tr class="best"><td>Random Forest, balanced + flags</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">1.000</td></tr>
-              <tr><td>Random Forest + SMOTE + flags</td><td class="num">0.999</td><td class="num">1.000</td><td class="num">0.998</td><td class="num">1.000</td></tr>
-              <tr><td>LogReg, balanced + flags</td><td class="num">0.998</td><td class="num">1.000</td><td class="num">0.996</td><td class="num">1.000</td></tr>
-              <tr><td>LogReg + SMOTE + flags</td><td class="num">0.995</td><td class="num">1.000</td><td class="num">0.991</td><td class="num">1.000</td></tr>
-              <tr><td>LogReg, balanced</td><td class="num">0.994</td><td class="num">1.000</td><td class="num">0.989</td><td class="num">1.000</td></tr>
-              <tr><td>Gradient Boosting + flags</td><td class="num">0.981</td><td class="num">0.994</td><td class="num">0.969</td><td class="num">0.991</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="panel reveal">
-          <h4 class="eyebrow" style="margin:0 0 18px">What the forest looks at</h4>
-          <div class="imp" id="imp"></div>
-        </div>
+      <div class="card">
+        <h3>What the forest looks at</h3><p class="sub">feature importance, one-hot columns grouped back</p>
+        <div id="imp"></div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>Raqib · Track 2, Data &amp; AI Hackathon · College of Artificial Intelligence, University of Baghdad</span>
-    <span>Random Forest · scikit-learn · runs fully in the browser</span>
-  </div>
-</footer>
+<button class="mbar away" id="mbar" type="button"><span id="mbarTxt">Normal payment</span><b id="mbarP">0%</b></button>
+
+<footer><div class="wrap">Raqib · Track 2, Data &amp; AI Hackathon · College of Artificial Intelligence, University of Baghdad</div></footer>
 
 <script src="model.js"></script>
 <script>
-(function () {
+{
   const $ = (s) => document.querySelector(s);
-  const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v)) ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
-  let M = null, ip = 0;
-
-  // typical values from the training set (medians of normal vs fraud rows)
-  const SIGNALS = [
-    { k: "Amount_IQD", name: "Amount", hot: (v) => v > 500000, show: (v) => fmt(v) + " IQD", typical: "normal ≈ 129k" },
-    { k: "Distance_From_Home_km", name: "Distance from home", hot: (v) => v > 100, show: (v) => fmt(v, 1) + " km", typical: "normal ≈ 8 km" },
-    { k: "Tx_Count_Last_1H", name: "Transactions in last hour", hot: (v) => v >= 4, show: (v) => fmt(v), typical: "normal 1–3" },
-    { k: "Account_Age_Days", name: "Account age", hot: (v) => v < 180, show: (v) => fmt(v) + " days", typical: "normal ≈ 924" },
-    { k: "Hour_of_Day", name: "Time of day", hot: (v) => v <= 5, show: (v) => String(v).padStart(2, "0") + ":00", typical: "fraud peaks 00–05" },
-    { k: "Is_Foreign_IP", name: "IP address", hot: (v) => v === 1, show: (v) => v ? "Foreign" : "Local", typical: "67% of foreign IPs are fraud" },
-  ];
+  const fmt = (v, d = 0) => Number(v).toLocaleString("en-US", { maximumFractionDigits: d });
+  const short = (v) => v >= 1e6 ? (v / 1e6) + "M" : v >= 1e3 ? (v / 1e3) + "k" : String(v);
+  const label = (s) => s.replace(/_/g, " ");
+  let M = null, ip = 0, shown = 0, raf = 0;
 
   const PRESETS = {
     normal: { City: "Baghdad", Payment_Method: "QiCard", Merchant_Category: "Supermarket", Device_Type: "Android", Amount_IQD: 85000, Hour_of_Day: 18, Distance_From_Home_km: 4.2, Tx_Count_Last_1H: 1, Account_Age_Days: 1150, Is_Foreign_IP: 0 },
     night: { City: "Basra", Payment_Method: "MasterCard_Rafidain", Merchant_Category: "Online_Shopping", Device_Type: "Web_Browser", Amount_IQD: 3200000, Hour_of_Day: 3, Distance_From_Home_km: 640, Tx_Count_Last_1H: 9, Account_Age_Days: 45, Is_Foreign_IP: 1 },
-    messy: { City: "Erbil", Payment_Method: "ZainCash", Merchant_Category: "Restaurant", Device_Type: "", Amount_IQD: 999999999, Hour_of_Day: 2, Distance_From_Home_km: 25000, Tx_Count_Last_1H: 8, Account_Age_Days: 30, Is_Foreign_IP: 0 },
     travel: { City: "Najaf", Payment_Method: "FIB_Card", Merchant_Category: "Travel_Booking", Device_Type: "iOS", Amount_IQD: 1150000, Hour_of_Day: 11, Distance_From_Home_km: 6, Tx_Count_Last_1H: 1, Account_Age_Days: 1400, Is_Foreign_IP: 1 },
   };
+  const SIGNALS = [
+    ["Amount_IQD", "Amount", (v) => v > 500000, (v) => fmt(v) + " IQD", "normal ≈ 129k"],
+    ["Distance_From_Home_km", "Distance", (v) => v > 100, (v) => fmt(v, 1) + " km", "normal ≈ 8 km"],
+    ["Tx_Count_Last_1H", "Last hour", (v) => v >= 4, (v) => fmt(v) + " payments", "normal 1–3"],
+    ["Account_Age_Days", "Account age", (v) => v < 180, (v) => fmt(v) + " days", "normal ≈ 924"],
+    ["Hour_of_Day", "Time", (v) => v <= 5, (v) => String(v).padStart(2, "0") + ":00", "fraud peaks 00–05"],
+    ["Is_Foreign_IP", "IP", (v) => v === 1, (v) => (v ? "Foreign" : "Local"), "67% of foreign IPs are fraud"],
+  ];
   const NUMS = ["Amount_IQD", "Hour_of_Day", "Distance_From_Home_km", "Tx_Count_Last_1H", "Account_Age_Days"];
   const CATS = ["City", "Payment_Method", "Merchant_Category", "Device_Type"];
-  const label = (s) => s.replace(/_/g, " ");
 
+  // phone: pinned verdict bar, hidden while the result card itself is on screen or on other tabs
+  let mbarAway = " away";
+  const resultSeen = new IntersectionObserver(([e]) => {
+    const onChecker = document.querySelector("#v-checker").classList.contains("on");
+    mbarAway = e.isIntersecting || !onChecker ? " away" : "";
+    $("#mbar").classList.toggle("away", !!mbarAway);
+  }, { threshold: 0.35 });
+  $("#mbar").addEventListener("click", () => $("#result").scrollIntoView({ behavior: "smooth", block: "start" }));
+
+  /* ---------- tabs ---------- */
+  const tabs = [...document.querySelectorAll("#tabs a")];
+  function show() {
+    const id = (location.hash || "#checker").slice(1);
+    const name = ["checker", "results", "data", "model"].includes(id) ? id : "checker";
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + name));
+    tabs.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
+    const a = tabs.find((x) => x.classList.contains("on"));
+    $("#pill").style.width = a.offsetWidth + "px";
+    $("#pill").style.transform = `translateX(${a.offsetLeft}px)`;
+    if (M) requestAnimationFrame(() => grow("#v-" + name));
+    resultSeen.disconnect(); $("#mbar").classList.add("away"); mbarAway = " away";
+    if (name === "checker") resultSeen.observe($("#result"));
+    scrollTo({ top: 0 });
+  }
+  addEventListener("hashchange", show);
+  addEventListener("resize", show);
+
+  // bars start flat and grow when their tab opens
+  function grow(scope) {
+    document.querySelectorAll(scope + " [data-h]").forEach((el) => { el.style.height = "0"; });
+    document.querySelectorAll(scope + " [data-w]").forEach((el) => { el.style.width = "0"; });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll(scope + " [data-h]").forEach((el) => (el.style.height = el.dataset.h + "%"));
+      document.querySelectorAll(scope + " [data-w]").forEach((el) => (el.style.width = el.dataset.w + "%"));
+    }));
+  }
+
+  /* ---------- checker ---------- */
   function readForm() {
     const r = { Is_Foreign_IP: ip };
     CATS.forEach((c) => (r[c] = $("#" + c).value));
     NUMS.forEach((n) => (r[n] = $("#" + n).value));
     return r;
   }
-
-  function fillForm(row, flash) {
-    CATS.forEach((c) => {
-      const el = $("#" + c); el.value = row[c] && row[c] !== "Unknown" ? row[c] : "";
-      if (flash) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
-    });
-    NUMS.forEach((n) => {
-      const el = $("#" + n); const v = row[n];
-      el.value = v === null || v === undefined || Number.isNaN(v) ? "" : v;
-      if (flash) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
-    });
-    ip = Number(row.Is_Foreign_IP) ? 1 : 0;
-    document.querySelectorAll("#ipToggle button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === ip));
+  function fillForm(row) {
+    CATS.forEach((c) => ($("#" + c).value = row[c] || ""));
+    NUMS.forEach((n) => ($("#" + n).value = row[n] ?? ""));
+    ip = row.Is_Foreign_IP ? 1 : 0;
+    document.querySelectorAll("#ip button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === ip));
     run();
   }
-
-  let shown = 0, raf = 0;
   function animateProb(to) {
     cancelAnimationFrame(raf);
-    const from = shown, t0 = performance.now(), dur = 900;
+    const from = shown, t0 = performance.now();
     const step = (t) => {
-      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
       shown = from + (to - from) * e;
-      $("#prob").textContent = (shown * 100).toFixed(shown < 0.1 && shown > 0 ? 1 : 0) + "%";
+      $("#prob").textContent = Math.round(shown * 100) + "%";
       if (k < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
   }
+  // allowed ranges come from the same limits the notebook uses for cleaning
+  const RULES = {
+    Amount_IQD: { name: "Amount", unit: " IQD", int: false },
+    Hour_of_Day: { name: "Hour", unit: "", int: true },
+    Distance_From_Home_km: { name: "Distance", unit: " km", int: false },
+    Tx_Count_Last_1H: { name: "Transactions in last hour", unit: "", int: true },
+    Account_Age_Days: { name: "Account age", unit: " days", int: true },
+  };
+  function validate() {
+    const errors = [];
+    NUMS.forEach((k) => {
+      const el = $("#" + k), msg = el.nextElementSibling, rule = RULES[k], [lo, hi] = M.limits[k];
+      const txt = el.value.trim();
+      let err = "";
+      if (txt === "" && el.validity.badInput) err = "Enter a number";
+      else if (txt !== "") {
+        const v = Number(txt);
+        if (!Number.isFinite(v)) err = "Enter a number";
+        else if (v < 0) err = `${rule.name} can't be negative`;
+        else if (v < lo) err = `${rule.name} must be at least ${fmt(lo)}${rule.unit}`;
+        else if (v > hi) err = `${rule.name} can't be more than ${fmt(hi)}${rule.unit}`;
+        else if (rule.int && !Number.isInteger(v)) err = `${rule.name} must be a whole number`;
+      }
+      el.classList.toggle("bad", !!err);
+      el.setAttribute("aria-invalid", err ? "true" : "false");
+      msg.textContent = err;
+      if (err) errors.push(err);
+    });
+    return errors;
+  }
 
   function run() {
+    const errors = validate();
+    const box = $("#result");
+    if (errors.length) {
+      box.className = "card result blocked";
+      $("#verdict").textContent = "Can't score this transaction";
+      $("#fixmsg").textContent = errors.length === 1 ? errors[0] + "." : `${errors.length} values need fixing: ` + errors.join("; ") + ".";
+      $("#notes").innerHTML = "";
+      $("#mbar").className = "mbar blocked" + mbarAway; $("#mbarTxt").textContent = "Fix the red field"; $("#mbarP").textContent = "–";
+      return;
+    }
+    $("#fixmsg").textContent = "";
     const raw = readForm();
     const r = FraudModel.predict(M, raw);
-    const box = $("#result");
-    box.classList.toggle("is-fraud", r.fraud); box.classList.toggle("is-safe", !r.fraud);
-    $("#pill").textContent = r.fraud ? "Fraud" : "Normal";
+    $("#result").className = "card result " + (r.fraud ? "fraud" : "safe");
     $("#arc").style.strokeDashoffset = 440 * (1 - r.p);
     $("#arc").style.stroke = r.fraud ? "#b8452f" : "#2f6f5e";
-    $("#needle").style.transform = `rotate(${-90 + 180 * r.p}deg)`;
+    $("#knob").style.transform = `rotate(${-90 + 180 * r.p}deg)`;
     animateProb(r.p);
-    $("#verdict").textContent = r.fraud ? "Block and review this payment" : "Looks like a normal payment";
-    $("#votes").textContent = `${r.fraudTrees} of ${r.total} trees vote fraud`;
-    const cells = $("#forest").children;
-    for (let i = 0; i < cells.length; i++) cells[i].classList.toggle("f", i < r.fraudTrees);
-
-    // signals use the cleaned values (impossible ones are shown as missing)
-    const sig = SIGNALS.map((s) => {
-      let v = s.k === "Is_Foreign_IP" ? ip : (raw[s.k] === "" ? NaN : Number(raw[s.k]));
-      const lim = M.limits[s.k];
-      const bad = lim && !Number.isNaN(v) && (v < lim[0] || v > lim[1]);
-      if (Number.isNaN(v) || bad) return `<div class="sig"><span><span class="dot" style="background:#b08a3e"></span>${s.name}: <b>${bad ? "invalid" : "missing"}</b></span><em>filled from training data</em></div>`;
-      const hot = s.hot(v);
-      return `<div class="sig ${hot ? "hot" : ""}"><span><span class="dot"></span>${s.name}: <b>${s.show(v)}</b></span><em>${s.typical}</em></div>`;
+    $("#verdict").textContent = r.fraud ? "Fraud: block and review" : "Normal payment";
+    $("#votesTxt").textContent = `${r.fraudTrees} of ${r.total} trees say fraud`;
+    $("#votesBar").style.width = (r.fraudTrees / r.total * 100) + "%";
+    $("#signals").innerHTML = SIGNALS.map(([k, name, hot, show, typ]) => {
+      const v = k === "Is_Foreign_IP" ? ip : (raw[k] === "" ? NaN : Number(raw[k]));
+      const lim = M.limits[k];
+      if (Number.isNaN(v) || (lim && (v < lim[0] || v > lim[1])))
+        return `<div class="sig miss"><span class="dot"></span>${name}: <b>${Number.isNaN(v) ? "missing" : "invalid"}</b><small>filled from training data</small></div>`;
+      return `<div class="sig ${hot(v) ? "hot" : ""}"><span class="dot"></span>${name}: <b>${show(v)}</b><small>${typ}</small></div>`;
     }).join("");
-    $("#signals").innerHTML = `<h4>Signals in this transaction</h4>${sig}`;
-    $("#notes").innerHTML = r.notes.length ? `<h4>Cleaning applied</h4><ul>${r.notes.map((n) => `<li>${n.replace(/_/g, " ")}</li>`).join("")}</ul>` : "";
+    $("#mbar").className = "mbar " + (r.fraud ? "fraud" : "safe") + mbarAway;
+    $("#mbarTxt").textContent = r.fraud ? "Fraud: block and review" : "Normal payment";
+    $("#mbarP").textContent = Math.round(r.p * 100) + "%";
+    $("#notes").innerHTML = r.notes.map((n) => `<li>${n.replace(/_/g, " ")}</li>`).join("");
   }
 
-  let filter = "all";
-  function renderTable() {
-    const q = $("#q").value.trim().toLowerCase();
-    const rows = M.test_predictions.filter((t) => {
-      const f = t.p >= 0.5;
-      if (filter === "fraud" && !f) return false;
-      if (filter === "normal" && f) return false;
-      if (!q) return true;
-      const r = t.row;
-      return [t.id, r.City, r.Payment_Method, r.Merchant_Category, r.Device_Type].join(" ").toLowerCase().includes(q);
-    }).sort((a, b) => filter === "all" ? a.id.localeCompare(b.id) : b.p - a.p);
-    $("#tbody").innerHTML = rows.map((t) => {
-      const r = t.row, f = t.p >= 0.5;
-      return `<tr data-id="${t.id}"><td><code>${t.id}</code></td>
-        <td><span class="tag ${f ? "f" : "n"}">${f ? "FRAUD" : "NORMAL"}</span></td>
-        <td><div class="pbar"><div><i style="width:${(t.p * 100).toFixed(1)}%;background:${f ? "var(--fraud)" : "var(--safe)"}"></i></div><code>${t.p.toFixed(2)}</code></div></td>
-        <td>${r.City}</td><td>${label(r.Payment_Method)}</td><td>${label(r.Merchant_Category)}</td>
-        <td class="num">${fmt(r.Amount_IQD)}</td><td class="num">${fmt(r.Distance_From_Home_km, 1)}</td>
-        <td class="num">${fmt(r.Tx_Count_Last_1H)}</td><td class="num">${fmt(r.Account_Age_Days)}</td>
-        <td class="num">${fmt(r.Hour_of_Day)}</td><td>${r.Is_Foreign_IP ? "Foreign" : "Local"}</td></tr>`;
-    }).join("");
-    $("#showing").textContent = `Showing ${rows.length} of ${M.test_predictions.length}`;
+  /* ---------- charts ---------- */
+  function pairHist(id, tid, h, fmtEdge) {
+    const max = Math.max(...h.normal, ...h.fraud);
+    $(id).innerHTML = h.normal.map((n, i) => `<div class="pair">
+      <i data-h="${(n / max * 100).toFixed(1)}" style="background:var(--safe)" title="normal ${(n * 100).toFixed(0)}%"></i>
+      <i data-h="${(h.fraud[i] / max * 100).toFixed(1)}" style="background:var(--fraud)" title="fraud ${(h.fraud[i] * 100).toFixed(0)}%"></i></div>`).join("");
+    $(tid).innerHTML = h.normal.map((_, i) => `<span>${fmtEdge(h.edges[i], h.edges[i + 1], i)}</span>`).join("");
   }
 
-  function init(model) {
-    M = model;
-    const opts = { City: M.categories[0], Payment_Method: M.categories[1], Merchant_Category: M.categories[2], Device_Type: M.categories[3].filter((c) => c !== "Unknown") };
-    for (const [k, list] of Object.entries(opts)) {
-      $("#" + k).innerHTML = (k === "Device_Type" ? `<option value="">Unknown</option>` : "") + list.map((c) => `<option value="${c}">${label(c)}</option>`).join("");
-    }
-    $("#forest").innerHTML = "<i></i>".repeat(M.trees.length);
+  function charts() {
+    const C = M.charts;
+    // results
+    const flagged = M.test_predictions.filter((t) => t.p >= 0.5).length;
+    const sure = M.test_predictions.filter((t) => t.p >= 0.9 || t.p <= 0.1).length;
+    $("#nFraud").textContent = flagged; $("#nNormal").textContent = 120 - flagged; $("#nSure").textContent = sure;
+    const frac = flagged / 120, R = 46, L = 2 * Math.PI * R;
+    $("#donut").innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="#2f6f5e" stroke-width="16"/>
+      <circle cx="60" cy="60" r="${R}" fill="none" stroke="#b8452f" stroke-width="16" stroke-dasharray="${L * frac} ${L}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="58" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="22" fill="#1d2433">${(frac * 100).toFixed(1)}%</text>
+      <text x="60" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#7b8191">fraud</text>`;
+    const ph = C.test_proba_hist, pmax = Math.max(...ph);
+    $("#probHist").innerHTML = ph.map((n, i) => `<div class="col"><b>${n || ""}</b><i data-h="${(n / pmax * 88).toFixed(1)}" style="background:${i >= 5 ? "var(--fraud)" : "var(--safe)"}"></i></div>`).join("");
+    $("#probTicks").innerHTML = ph.map((_, i) => `<span>${i * 10}%+</span>`).join("");
 
-    const flagged = M.test_predictions.filter((t) => t.p >= 0.5);
-    $("#flagCount").textContent = flagged.length;
-    $("#cAll").textContent = M.test_predictions.length; $("#cFraud").textContent = flagged.length;
-    $("#cNormal").textContent = M.test_predictions.length - flagged.length;
-    const tick = flagged.sort((a, b) => b.p - a.p).map((t) => `<span><i>●</i>${t.id} · ${t.row.City} · ${fmt(t.row.Amount_IQD)} IQD · p=${t.p.toFixed(2)}</span>`).join("");
-    $("#ticker").innerHTML = tick + tick;
+    // data
+    const ch = C.cleaning;
+    $("#cDup").textContent = ch.duplicates;
+    $("#cBad").textContent = Object.values(ch.invalid).reduce((a, b) => a + b, 0);
+    pairHist("#hAmount", "#tAmount", C.amount, (a, b, i) => i === C.amount.normal.length - 1 ? short(a) + "+" : "<" + short(b));
+    pairHist("#hDistance", "#tDistance", C.distance, (a, b, i) => i === C.distance.normal.length - 1 ? a + "+" : "<" + b);
+    pairHist("#hAge", "#tAge", C.account_age, (a, b) => "<" + b);
+    pairHist("#hTx", "#tTx", C.tx_count, (a, b) => { const lo = Math.ceil(a), hi = Math.floor(b); return lo === hi ? lo : lo + "–" + hi; });
+    $("#hHour").innerHTML = C.hour_rate.map((v, h) => `<div class="col"><i data-h="${(v / 0.7 * 100).toFixed(1)}" style="background:${v >= 0.3 ? "var(--fraud)" : "#c9b9a0"}" title="${h}:00 · ${(v * 100).toFixed(0)}% fraud"></i></div>`).join("");
+    $("#tHour").innerHTML = C.hour_rate.map((_, h) => `<span>${h % 3 === 0 ? h : ""}</span>`).join("");
 
-    // feature importance, merging one-hot columns back to their source feature
+    // model
+    const names = { "Random Forest (balanced) + missing flags": "Random Forest, balanced", "Random Forest + SMOTE + missing flags": "Random Forest + SMOTE",
+      "LogReg (balanced) + missing flags": "Logistic Reg., balanced", "LogReg + SMOTE + missing flags": "Logistic Reg. + SMOTE",
+      "LogReg (balanced)": "Logistic Reg., no flags", "Gradient Boosting + missing flags": "Gradient Boosting" };
+    $("#models").innerHTML = Object.entries(C.cv_f1).map(([k, v], i) => `<div class="hbar ${i === 0 ? "best" : ""}"><span>${names[k] || k}</span><div><i data-w="${Math.max(2, (v - 0.97) / 0.03 * 100).toFixed(1)}"></i></div><code>${v.toFixed(3)}</code></div>`).join("");
     const agg = {};
     M.feature_names.forEach((n, i) => {
       let key = n.replace(/_missing$/, "");
@@ -591,73 +544,35 @@
       if (key === "Is_Night") key = "Hour_of_Day";
       agg[key] = (agg[key] || 0) + M.importance[i];
     });
-    const imp = Object.entries(agg).sort((a, b) => b[1] - a[1]);
-    const top = imp[0][1];
-    $("#imp").innerHTML = imp.map(([k, v]) => `<div class="imp-row"><span>${label(k).replace(" IQD", "").replace(" From Home km", " from home")}</span><div><i data-w="${(v / top * 100).toFixed(1)}"></i></div><code>${(v * 100).toFixed(0)}%</code></div>`).join("");
-
-    fillForm(PRESETS.normal, false);
-    renderTable();
+    const nice = { Amount_IQD: "Amount", Distance_From_Home_km: "Distance from home", Tx_Count_Last_1H: "Transactions last hour", Account_Age_Days: "Account age", Hour_of_Day: "Hour of day", Is_Foreign_IP: "Foreign IP", Merchant_Category: "Merchant", Device_Type: "Device", Payment_Method: "Payment method", City: "City" };
+    const imp = Object.entries(agg).sort((a, b) => b[1] - a[1]), top = imp[0][1];
+    $("#imp").innerHTML = imp.map(([k, v], i) => `<div class="hbar ${i < 4 ? "best" : ""}"><span>${nice[k] || label(k)}</span><div><i data-w="${(v / top * 100).toFixed(1)}"></i></div><code>${(v * 100).toFixed(0)}%</code></div>`).join("");
   }
 
-  // events
+  function init(model) {
+    M = model;
+    const opts = [["City", M.categories[0]], ["Payment_Method", M.categories[1]], ["Merchant_Category", M.categories[2]], ["Device_Type", M.categories[3].filter((c) => c !== "Unknown")]];
+    opts.forEach(([k, list]) => ($("#" + k).innerHTML = (k === "Device_Type" ? `<option value="">Unknown</option>` : "") + list.map((c) => `<option value="${c}">${label(c)}</option>`).join("")));
+    charts();
+    fillForm(PRESETS.normal);
+    show();
+  }
+
   document.querySelectorAll("#form input, #form select").forEach((el) => el.addEventListener("input", () => { document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on")); run(); }));
-  document.querySelectorAll("#ipToggle button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#ip button").forEach((b) => b.addEventListener("click", () => {
     ip = Number(b.dataset.v);
-    document.querySelectorAll("#ipToggle button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll("#ip button").forEach((x) => x.classList.toggle("on", x === b));
     run();
   }));
   $("#presets").addEventListener("click", (e) => {
     const b = e.target.closest(".chip"); if (!b) return;
     document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b));
-    fillForm(PRESETS[b.dataset.preset], true);
-  });
-  $("#seg").addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    filter = b.dataset.f;
-    document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b));
-    renderTable();
-  });
-  $("#q").addEventListener("input", renderTable);
-  $("#tbody").addEventListener("click", (e) => {
-    const tr = e.target.closest("tr"); if (!tr) return;
-    const t = M.test_predictions.find((x) => x.id === tr.dataset.id);
-    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on"));
-    $("#checker").scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => fillForm(t.row, true), 350);
+    fillForm(PRESETS[b.dataset.p]);
   });
 
-  // nav state + reveal + counters
-  const nav = $("#nav");
-  addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 10), { passive: true });
-  const links = [...document.querySelectorAll(".nav nav a")];
-  const secObs = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  document.querySelectorAll("section[id]").forEach((s) => secObs.observe(s));
-
-  const revObs = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add("in");
-    e.target.querySelectorAll("[data-w]").forEach((i) => (i.style.width = i.dataset.w + "%"));
-    revObs.unobserve(e.target);
-  }), { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach((el) => revObs.observe(el));
-
-  document.querySelectorAll("[data-count]").forEach((el) => {
-    const to = parseFloat(el.dataset.count), dec = Number(el.dataset.dec || 0), t0 = performance.now();
-    const step = (t) => {
-      const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = (to * e).toFixed(dec);
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-
-  if (window.MODEL_DATA) init(window.MODEL_DATA);
-  else fetch("model.json").then((r) => r.json()).then(init).catch(() => {
-    $("#verdict").textContent = "Could not load model.json — open this page through a web server or GitHub Pages.";
-  });
-})();
+  show();
+  fetch("model.json").then((r) => r.json()).then(init).catch(() => { $("#verdict").textContent = "Could not load model.json. Open this page through GitHub Pages or a local web server."; });
+}
 </script>
 </body>
 </html>

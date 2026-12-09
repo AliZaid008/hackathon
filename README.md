@@ -29,7 +29,8 @@ On the test file the model flags **17 of 120** transactions as fraud (14.2%, clo
 ├── docs/                          # web demo (GitHub Pages)
 │   ├── index.html
 │   ├── model.js                   # the trained forest, re-implemented in JavaScript
-│   └── model.json                 # exported by the last notebook cell
+│   ├── model.json                 # exported by the last notebook cell
+│   └── *.csv                      # prediction downloads for the Results tab
 └── requirements.txt
 ```
 
@@ -40,7 +41,7 @@ pip install -r requirements.txt
 jupyter notebook fraud_detection_track2.ipynb   # Run All, about 1 minute
 ```
 
-The notebook rewrites `submission_track2.csv`, the figures and `docs/model.json`.
+The notebook rewrites `submission_track2.csv`, the figures and everything the web demo loads from `docs/`.
 
 ## Data cleaning
 
@@ -104,12 +105,13 @@ A note on the perfect score: the fraud pattern in this dataset is very clear (se
 
 ## Web demo
 
-`docs/index.html` is a static page (no server) hosted on GitHub Pages. It has:
+`docs/index.html` is a static page (no server), hosted on GitHub Pages and built to work on phones. It has four tabs:
 
-- **Live checker**: enter or pick a transaction and get the fraud probability, how many of the 400 trees vote fraud, which signals look suspicious, and which cleaning steps were applied. Raw input like `Zain Cash` or a 999,999,999 amount is cleaned the same way as in the notebook.
-- **Test results**: all 120 test predictions, searchable and filterable. Clicking a row loads it into the checker.
-- **Method and model** summaries.
+- **Checker**: pick an example or enter a transaction, and the trained forest scores it live in the browser. You see the fraud probability, how many of the 400 trees vote fraud, and which signals look suspicious. Values outside the same real-world limits used in cleaning (for example a negative distance) are rejected with a message instead of being scored. An empty field counts as missing and is filled from the training data.
+- **Results**: summary of the 120 test predictions with charts, plus downloads of `submission_track2.csv` and a detailed CSV with each fraud probability.
+- **Data**: what was cleaned, and charts comparing normal and fraud payments (amount, distance, account age, burst size, hour of day).
+- **Model**: the six candidates compared, final scores, and feature importance.
 
-The forest runs in plain JavaScript from `model.json`. On all 120 test rows its probabilities match scikit-learn's exactly.
+The forest runs in plain JavaScript from `model.json`. On all 120 test rows its probabilities match scikit-learn's exactly. The notebook regenerates `model.json` and both CSV downloads.
 
 To publish: Settings → Pages → Source: *Deploy from a branch* → `main` / `/docs`.
