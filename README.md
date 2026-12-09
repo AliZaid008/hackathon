@@ -30,7 +30,10 @@ On the test file the model flags **17 of 120** transactions as fraud (14.2%, clo
 │   ├── index.html
 │   ├── model.js                   # the trained forest, re-implemented in JavaScript
 │   ├── model.json                 # exported by the last notebook cell
+│   ├── upload.js, stress-test.html # Upload tab and bonus report
+│   ├── samples/, vendor/          # sample files, Excel reader (SheetJS)
 │   └── *.csv                      # prediction downloads for the Results tab
+├── bonus_synthetic_test/          # bonus: stress test on synthetic data (separate)
 └── requirements.txt
 ```
 
@@ -108,10 +111,25 @@ A note on the perfect score: the fraud pattern in this dataset is very clear (se
 `docs/index.html` is a static page (no server), hosted on GitHub Pages and built to work on phones. It has four tabs:
 
 - **Checker**: pick an example or enter a transaction, and the trained forest scores it live in the browser. You see the fraud probability, how many of the 400 trees vote fraud, and which signals look suspicious. Values outside the same real-world limits used in cleaning (for example a negative distance) are rejected with a message instead of being scored. An empty field counts as missing and is filled from the training data.
+- **Upload**: drop in a CSV or Excel file (same columns as the hackathon data) and every row is cleaned and scored in the browser. If the file has an `Is_Fraud` column, the page also shows accuracy, precision, recall, F1 and the confusion matrix. The scored file can be downloaded with a probability and cleaning notes for each row. Samples and a template are included.
 - **Results**: summary of the 120 test predictions with charts, plus downloads of `submission_track2.csv` and a detailed CSV with each fraud probability.
 - **Data**: what was cleaned, and charts comparing normal and fraud payments (amount, distance, account age, burst size, hour of day).
 - **Model**: the six candidates compared, final scores, and feature importance.
 
 The forest runs in plain JavaScript from `model.json`. On all 120 test rows its probabilities match scikit-learn's exactly. The notebook regenerates `model.json` and both CSV downloads.
+
+## Bonus: stress test on synthetic data
+
+`bonus_synthetic_test/` is extra work, kept separate from the hackathon files. The model is still trained only on the real training set. `synthetic_stress_test.ipynb` builds made-up transactions from the real per-class patterns and tests the model on them. Report page: [stress-test.html](https://alizaid008.github.io/hackathon/stress-test.html).
+
+| Test | Result (Random Forest) |
+|---|---|
+| 5,000 look-alike transactions | accuracy 1.000, 0 mistakes |
+| Same, as a messy file (28 city spellings, placeholders, 1,371 blanks, duplicates) | accuracy 1.000 |
+| Fraud hiding one warning sign (six cases) | at least 99.7% of fraud caught |
+| Fraud at 15% / 5% / 1% of 10,000 payments | F1 1.000 at every rate, at most 1 false alarm |
+| Fraud with half its signs disguised | 61.6% caught, precision still 1.000 |
+
+When fraud is disguised, the model misses it rather than raising false alarms. At full disguise, fraud is identical to a normal payment in all 10 columns, so no model trained on these columns could catch it.
 
 To publish: Settings → Pages → Source: *Deploy from a branch* → `main` / `/docs`.

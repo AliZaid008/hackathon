@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raqib — Stress test on synthetic data</title>
+<meta name="claude:search" content="A report page showing how a fraud-detection model holds up on made-up transaction data: look-alike data, messy files, fraud that gradually disguises itself, fraud hiding one warning sign, and rarer fraud. Line and bar charts of F1, precision and recall. Light paper-toned layout with serif headings, like a model validation report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f1ea; --paper-2: #ece6db; --card: #fffdf9; --ink: #1d2433; --ink-2: #4a5263; --ink-3: #7b8191; --line: #ddd5c7;
+    --safe: #2f6f5e; --safe-soft: #e1ede7; --fraud: #b8452f; --fraud-soft: #f6e2db; --gold: #b08a3e; --r: 14px;
+    --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --ease: cubic-bezier(.22, .8, .24, 1);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 22px var(--serif); text-decoration: none; }
+  .back { text-decoration: none; font: 500 14px var(--sans); padding: 10px 16px; border-radius: 999px; background: var(--paper-2); transition: background .25s; white-space: nowrap; }
+  .back:hover { background: var(--line); }
+  main { padding: 44px 0 60px; animation: enter .6s var(--ease); }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .badge { display: inline-block; font: 600 12px var(--sans); color: var(--gold); background: #f6ecd6; padding: 6px 12px; border-radius: 999px; }
+  h1 { font: 400 clamp(32px, 4.6vw, 50px)/1.05 var(--serif); letter-spacing: -.02em; margin: 14px 0 14px; max-width: 20ch; }
+  .lede { color: var(--ink-2); font-size: 17px; max-width: 70ch; margin: 0 0 28px; }
+  h2 { font: 400 clamp(24px, 3vw, 32px)/1.1 var(--serif); margin: 44px 0 6px; }
+  .intro { color: var(--ink-2); margin: 0 0 18px; max-width: 72ch; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi b { display: block; font: 400 36px/1 var(--serif); letter-spacing: -.02em; }
+  .kpi span { display: block; color: var(--ink-2); font-size: 13.5px; margin-top: 8px; }
+  .kpi small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+  .kpi.g b { color: var(--safe); } .kpi.r b { color: var(--fraud); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  h3 { font: 600 14px var(--sans); margin: 0 0 4px; }
+  .sub { color: var(--ink-3); font-size: 13px; margin: 0 0 14px; }
+  .fig { position: relative; height: 340px; }
+  .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 4px; }
+  .legend i.dash { background: repeating-linear-gradient(90deg, var(--ink-3) 0 5px, transparent 5px 8px) !important; }
+  .row { display: grid; grid-template-columns: 170px 1fr 64px; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+  .row:first-of-type { border-top: 0; }
+  .row div { height: 12px; background: var(--paper-2); border-radius: 6px; overflow: hidden; }
+  .row div i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--safe); transition: width 1.1s var(--ease); }
+  .row code { font: 500 13px var(--mono); text-align: right; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font: 600 12px var(--sans); color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 10px; border-bottom: 1px dashed var(--line); }
+  td.n, th.n { text-align: right; font-family: var(--mono); font-size: 13px; }
+  .issues { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .issues div { background: var(--paper); border-radius: 10px; padding: 12px 14px; }
+  .issues b { display: block; font: 500 20px var(--mono); }
+  .issues span { font-size: 12.5px; color: var(--ink-2); }
+  .files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .file { display: block; text-decoration: none; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 16px; transition: transform .3s var(--ease), border-color .3s; }
+  .file:hover { transform: translateY(-2px); border-color: var(--ink-3); }
+  .file b { display: block; font-size: 14px; } .file span { color: var(--ink-3); font-size: 13px; }
+  code { overflow-wrap: anywhere; }
+  .takeaways { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: var(--ink-2); }
+  .takeaways b { color: var(--ink); }
+  footer { border-top: 1px solid var(--line); padding: 22px 0 30px; color: var(--ink-3); font-size: 13px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: 1fr 1fr; } .grid2, .files { grid-template-columns: 1fr; } .issues { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px; } .fig { height: 280px; }
+    .row { grid-template-columns: 1fr 56px; } .row div { grid-column: 1 / -1; grid-row: 2; }
+    .brand span { display: none; } table { font-size: 13px; } td, th { padding: 9px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M16 16 L27 9" stroke="#b8452f" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#b8452f"/></svg><span>Raqib</span></a>
+  <a class="back" href="index.html#model">← Back to the model</a>
+</div></header>
+
+<main class="wrap">
+  <span class="badge">Bonus · synthetic data, separate from the hackathon files</span>
+  <h1>How far does the 100% score hold up?</h1>
+  <p class="lede">The model was trained only on the 600 real hackathon rows. Here it is tested on thousands of made-up transactions: first ones that follow the same patterns, then ones that get harder on purpose. None of this data is used for training or for the submission.</p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Disguised fraud: where the model starts to miss</h2>
+  <p class="intro">Each fraud transaction has six warning signs: a large amount, far from home, a burst of payments, a new account, a night-time hour and a foreign IP. Moving right, each sign is more and more likely to be swapped for a value copied from an honest customer. At 100%, fraud is identical to a normal payment and nothing can catch it. 3,000 new transactions at each step.</p>
+  <div class="card">
+    <div class="fig" id="sweep"></div>
+    <div class="legend">
+      <span><i style="background:var(--ink)"></i>F1 (Random Forest)</span>
+      <span><i style="background:var(--safe)"></i>Precision: flagged payments that really were fraud</span>
+      <span><i style="background:var(--fraud)"></i>Recall: fraud caught</span>
+      <span><i class="dash"></i>F1 (Logistic Regression)</span>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3>Clever fraudsters: hiding one sign</h3>
+      <p class="sub">share of fraud still caught when a single warning sign looks normal (2,000 transactions each)</p>
+      <div id="hidden"></div>
+    </div>
+    <div class="card">
+      <h3>Rarer fraud</h3>
+      <p class="sub">10,000 transactions each; real banks usually see far less than 15% fraud</p>
+      <table><thead><tr><th>Fraud share</th><th class="n">Fraud</th><th class="n">Caught</th><th class="n">Missed</th><th class="n">False alarms</th><th class="n">F1</th></tr></thead><tbody id="rates"></tbody></table>
+      <h3 style="margin-top:24px">Messy file, same patterns</h3>
+      <p class="sub">5,000 transactions with the hackathon's kinds of mistakes added</p>
+      <div class="issues" id="issues"></div>
+    </div>
+  </div>
+
+  <h2>What this tells us</h2>
+  <div class="card"><ul class="takeaways" id="takeaways"></ul></div>
+
+  <h2>Try the data yourself</h2>
+  <p class="intro">Open the <a href="index.html#upload">Upload tab</a> and pick one of these. They all have an <code>Is_Fraud</code> column, so the page shows the model's accuracy on them.</p>
+  <div class="files">
+    <a class="file" href="samples/synthetic_lookalike.csv" download><b>synthetic_lookalike.csv</b><span>5,000 rows, same patterns as training</span></a>
+    <a class="file" href="samples/synthetic_messy.csv" download><b>synthetic_messy.csv</b><span>5,125 rows with spelling errors, placeholders and blanks</span></a>
+    <a class="file" href="samples/synthetic_half_disguised.csv" download><b>synthetic_half_disguised.csv</b><span>3,000 rows, half of each fraud's signs disguised</span></a>
+  </div>
+  <p class="intro" style="margin-top:16px;font-size:13.5px">How the data is generated and every number on this page: <code>bonus_synthetic_test/synthetic_stress_test.ipynb</code> in the repository. Each feature of a synthetic transaction is drawn from real training rows of the same class, with small random noise.</p>
+</main>
+<footer><div class="wrap">Raqib · Track 2, Data &amp; AI Hackathon · College of Artificial Intelligence, University of Baghdad · bonus work on synthetic data</div></footer>
+
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const pct = (v) => (v * 100).toFixed(v === 1 || v === 0 ? 0 : 1) + "%";
+  const n = (v) => Number(v).toLocaleString("en-US");
+
+  function draw(R) {
+    const el = $("#sweep");
+    const render = () => {
+      const W = el.clientWidth, H = el.clientHeight, small = W < 520;
+      const L = small ? 34 : 44, Rg = 12, T = 12, B = small ? 40 : 46;
+      const x = (m) => L + m * (W - L - Rg), y = (v) => T + (1 - v) * (H - T - B);
+      const line = (key, model) => R.sweep.map((s, i) => `${i ? "L" : "M"}${x(s.mix).toFixed(1)},${y(s[model][key]).toFixed(1)}`).join("");
+      let g = "";
+      [0, .25, .5, .75, 1].forEach((v) => { g += `<line x1="${L}" x2="${W - Rg}" y1="${y(v)}" y2="${y(v)}" stroke="#ece6db"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#7b8191" font-family="JetBrains Mono, monospace">${v * 100}%</text>`; });
+      R.sweep.forEach((s, i) => { if (!small || i % 2 === 0) g += `<text x="${x(s.mix)}" y="${H - B + 18}" text-anchor="middle" font-size="11" fill="#7b8191" font-family="JetBrains Mono, monospace">${Math.round(s.mix * 100)}%</text>`; });
+      g += `<text x="${(L + W - Rg) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#4a5263" font-family="Inter, sans-serif">chance each warning sign is disguised</text>`;
+      const path = (d, c, w, dash) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${dash ? 'stroke-dasharray="5 4"' : ""}/>`;
+      g += path(line("f1", "logreg"), "#7b8191", 2, true) + path(line("precision", "forest"), "#2f6f5e", 2.5) + path(line("recall", "forest"), "#b8452f", 2.5) + path(line("f1", "forest"), "#1d2433", 3);
+      R.sweep.forEach((s) => { g += `<circle cx="${x(s.mix)}" cy="${y(s.forest.f1)}" r="3.5" fill="#1d2433"><title>${Math.round(s.mix * 100)}% disguised · F1 ${s.forest.f1.toFixed(3)} · recall ${pct(s.forest.recall)} · precision ${pct(s.forest.precision)}</title></circle>`; });
+      const half = R.sweep.find((s) => s.mix === 0.5);
+      if (half && !small) g += `<line x1="${x(.5)}" x2="${x(.5)}" y1="${y(half.forest.recall) + 8}" y2="${y(.08)}" stroke="#b8452f" stroke-dasharray="2 3"/><text x="${x(.5) + 8}" y="${y(.08)}" font-size="12" fill="#b8452f" font-family="Inter, sans-serif">half disguised: ${pct(half.forest.recall)} of fraud still caught</text>`;
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of F1, precision and recall as fraud is disguised">${g}</svg>`;
+    };
+    const ro = new ResizeObserver(render); ro.observe(el);
+  }
+
+  fetch("stress_results.json").then((r) => r.json()).then((R) => {
+    const la = R.lookalike.forest, ms = R.messy.forest, rare = R.rates.find((r) => r.rate === 0.01).forest;
+    const minHidden = Math.min(...R.hidden.map((h) => h.forest.recall));
+    $("#kpis").innerHTML = [
+      ["g", la.accuracy.toFixed(3), "accuracy on 5,000 look-alike transactions", `${la.fn} fraud missed · ${la.fp} false alarms`],
+      ["g", ms.accuracy.toFixed(3), "accuracy on a messy file", `${n(R.messy.issues.blank_cells)} blanks, ${R.messy.issues.city_spellings} city spellings`],
+      ["g", pct(minHidden), "of fraud caught, worst case with one sign hidden", "across six single-sign disguises"],
+      ["", rare.fp, "false alarms with 1% fraud", `${rare.tp} of ${rare.fraud} fraud caught in 10,000`],
+    ].map(([c, b, s, sm]) => `<div class="card kpi ${c}"><b>${b}</b><span>${s}</span><small>${sm}</small></div>`).join("");
+
+    draw(R);
+
+    $("#hidden").innerHTML = R.hidden.slice().sort((a, b) => a.forest.recall - b.forest.recall)
+      .map((h) => `<div class="row"><span>${h.label}</span><div><i data-w="${(h.forest.recall * 100).toFixed(1)}"></i></div><code>${pct(h.forest.recall)}</code></div>`).join("");
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("[data-w]").forEach((i) => (i.style.width = i.dataset.w + "%"))));
+
+    $("#rates").innerHTML = R.rates.map((r) => `<tr><td>${Math.round(r.rate * 100)}%</td><td class="n">${n(r.forest.fraud)}</td><td class="n">${n(r.forest.tp)}</td><td class="n">${r.forest.fn}</td><td class="n">${r.forest.fp}</td><td class="n">${r.forest.f1.toFixed(3)}</td></tr>`).join("");
+    const I = R.messy.issues;
+    $("#issues").innerHTML = [[n(I.rows), "rows"], [I.duplicates, "duplicate rows"], [I.city_spellings, "city spellings"], [I.payment_spellings, "payment spellings"], [I.impossible_values, "impossible values"], [n(I.blank_cells), "blank cells"]]
+      .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+
+    const half = R.sweep.find((s) => s.mix === 0.5).forest;
+    $("#takeaways").innerHTML = [
+      `<b>The perfect score was not luck.</b> On ${n(la.rows)} new transactions with the same patterns, the model made ${la.fn + la.fp} mistakes.`,
+      `<b>The cleaning rules generalise.</b> A messy file with ${I.city_spellings} city spellings, placeholders and ${n(I.blank_cells)} blanks still scored ${ms.accuracy.toFixed(3)} accuracy.`,
+      `<b>No single sign is a weak point.</b> Hiding any one warning sign still leaves at least ${pct(minHidden)} of fraud caught, because the model combines amount, distance, burst size and account age.`,
+      `<b>When it fails, it fails safely.</b> As fraud is disguised, recall drops (${pct(half.recall)} caught at half disguise) but precision stays near 100%. The model misses the best-disguised fraud rather than blocking honest customers.`,
+      `<b>The limit is the data, not the model.</b> At full disguise fraud is identical to a normal payment in all 10 columns, so no model could catch it. Catching that would need new information, such as device history or merchant risk.`,
+    ].map((t) => `<li>${t}</li>`).join("");
+  });
+}
+</script>
+</body>
+</html>

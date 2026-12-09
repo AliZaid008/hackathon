@@ -145,14 +145,54 @@
   .metrics b { display: block; font: 400 34px/1 var(--serif); }
   .metrics span { color: var(--ink-3); font-size: 13px; }
 
+  .up-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 260px; cursor: pointer;
+    border: 2px dashed var(--line); background: var(--card); transition: border-color .3s var(--ease), background .3s var(--ease), transform .3s var(--ease); }
+  .drop:hover, .drop.over { border-color: var(--ink-2); background: #fff; transform: translateY(-2px); }
+  .drop svg { width: 46px; height: 46px; color: var(--ink-2); }
+  .drop b { font: 400 22px/1.2 var(--serif); }
+  .drop span { color: var(--ink-3); font-size: 13px; }
+  .drop em { font-style: normal; font-size: 13.5px; color: var(--gold); font-weight: 600; min-height: 20px; }
+  .samples { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .samples button { text-align: left; border: 1px solid var(--line); background: var(--paper); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); transition: all .25s var(--ease); }
+  .samples button:hover { border-color: var(--ink-3); background: #fff; transform: translateY(-2px); }
+  .samples b { display: block; font-size: 14px; } .samples span { color: var(--ink-3); font-size: 12.5px; }
+  .up-error { color: var(--fraud); font-weight: 500; margin: 14px 0 0; }
+  .up-error:empty { display: none; }
+  .dl-stat { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .btn-dl { border: 0; background: var(--ink); color: var(--paper); font: 600 15px var(--sans); padding: 14px 18px; border-radius: 999px; cursor: pointer; transition: transform .25s var(--ease); min-height: 46px; }
+  .btn-dl:hover { transform: translateY(-2px); }
+  .acc { margin-top: 20px; }
+  .acc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .acc-grid div { background: var(--paper); border-radius: 10px; padding: 14px; }
+  .acc-grid b { display: block; font: 400 30px/1 var(--serif); } .acc-grid span { color: var(--ink-3); font-size: 13px; }
+  .cm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cm-c { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--line); }
+  .cm-c b { display: block; font: 500 20px var(--mono); } .cm-c span { font-size: 12.5px; color: var(--ink-2); }
+  .cm-c.ok b { color: var(--safe); } .cm-c.bad b { color: var(--fraud); }
+  .tscroll { overflow-x: auto; max-height: 520px; }
+  .up-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .up-table th { position: sticky; top: 0; background: var(--paper-2); text-align: left; font: 600 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); padding: 11px 14px; }
+  .up-table td { padding: 10px 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+  .up-table .num { text-align: right; font: 12.5px var(--mono); }
+  .up-table .empty { text-align: center; color: var(--ink-3); padding: 24px; }
+  .tag-f { font: 600 12px var(--mono); color: var(--fraud); background: var(--fraud-soft); padding: 3px 8px; border-radius: 6px; }
+  #upName { overflow-wrap: anywhere; }
+  @media (max-width: 920px) { .up-grid { grid-template-columns: 1fr; } .dl-stat, #upResults .stats .stat:nth-child(3) { grid-column: 1 / -1; } .drop { min-height: 190px; } .acc-grid, .cm { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 400px) { .samples { grid-template-columns: 1fr; } }
+  .bonus-link { display: flex; align-items: center; justify-content: space-between; gap: 20px; text-decoration: none; transition: transform .3s var(--ease), border-color .3s; }
+  .bonus-link:hover { transform: translateY(-2px); border-color: var(--ink-3); }
+  .bonus-link > b { white-space: nowrap; font: 600 14px var(--sans); background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 999px; }
+  .bl-tag { display: inline-block; font: 600 11.5px var(--sans); color: var(--gold); background: #f6ecd6; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+  @media (max-width: 560px) { .bonus-link { flex-direction: column; align-items: stretch; text-align: left; } .bonus-link > b { text-align: center; } }
   .mbar { display: none; }
   @media (max-width: 920px) {
     .mbar { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 12px;
       padding: 12px 16px; border-radius: 14px; color: #fff; background: var(--safe); box-shadow: 0 10px 28px -10px rgba(0,0,0,.45); border: 0; font: 600 15px var(--sans); text-align: left;
-      transition: transform .35s var(--ease), background .35s var(--ease); }
+      transition: transform .35s var(--ease), background .35s var(--ease), opacity .3s, visibility .3s; }
     .mbar.fraud { background: var(--fraud); } .mbar.blocked { background: var(--ink-2); }
     .mbar b { font: 400 24px/1 var(--serif); margin-left: auto; }
-    .mbar.away { transform: translateY(140%); }
+    .mbar.away { transform: translateY(140%); opacity: 0; visibility: hidden; pointer-events: none; }
     #v-checker { padding-bottom: 70px; }
   }
   footer { border-top: 1px solid var(--line); padding: 22px 0 30px; color: var(--ink-3); font-size: 13px; }
@@ -167,7 +207,7 @@
   @media (max-width: 560px) {
     .wrap { padding: 0 16px; }
     .tabs { width: 100%; }
-    .tabs a { flex: 1; text-align: center; padding: 11px 6px; font-size: 14px; }
+    .tabs a { flex: 1; text-align: center; padding: 11px 2px; font-size: 13px; }
     .chip { padding: 11px 14px; }
     .toggle button { padding: 11px; }
     .stats .stat b, .metrics b { font-size: 30px; }
@@ -193,6 +233,7 @@
     <nav class="tabs" id="tabs">
       <span class="pill" id="pill"></span>
       <a href="#checker">Checker</a>
+      <a href="#upload">Upload</a>
       <a href="#results">Results</a>
       <a href="#data">Data</a>
       <a href="#model">Model</a>
@@ -242,6 +283,51 @@
         <div class="signals" id="signals"></div>
         <ul class="notes" id="notes"></ul>
         <p class="fixmsg" id="fixmsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- upload -->
+  <section class="view" id="v-upload">
+    <div class="view-head">
+      <h2>Check a whole file</h2>
+      <p>Upload a CSV or Excel file of transactions. Every row is cleaned and scored in your browser; nothing is sent anywhere. If the file has an <code>Is_Fraud</code> column, you also see how accurate the model was.</p>
+    </div>
+    <div class="up-grid">
+      <label class="card drop" id="drop" for="upFile">
+        <input type="file" id="upFile" accept=".csv,.xlsx,.xls,.xlsm,text/csv" hidden>
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 31V11m0 0-8 8m8-8 8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 29v6a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4v-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <b>Drop a file here or tap to choose</b>
+        <span>.csv, .xlsx or .xls · same columns as the hackathon data</span>
+        <em id="upStatus" aria-live="polite"></em>
+      </label>
+      <div class="card">
+        <h3>No file? Try one of these</h3><p class="sub">made-up data except the first, which is the real hackathon test file</p>
+        <div class="samples">
+          <button type="button" data-sample="hackathon_test_raw.csv"><b>Hackathon test file</b><span>120 rows · raw and messy · no labels</span></button>
+          <button type="button" data-sample="synthetic_messy.csv"><b>Synthetic, messy</b><span>5,125 rows · with Is_Fraud labels</span></button>
+          <button type="button" data-sample="synthetic_half_disguised.csv"><b>Synthetic, disguised fraud</b><span>3,000 rows · hard on purpose · labelled</span></button>
+          <button type="button" data-sample="synthetic_sample_300.xlsx"><b>Excel sample</b><span>300 rows · .xlsx · labelled</span></button>
+        </div>
+        <p class="hint" style="margin-top:14px">Columns needed: Hour_of_Day, City, Payment_Method, Merchant_Category, Device_Type, Amount_IQD, Distance_From_Home_km, Tx_Count_Last_1H, Account_Age_Days, Is_Foreign_IP. Transaction_ID and Is_Fraud are optional. <a href="samples/template.csv" download>Download the template</a>.</p>
+      </div>
+    </div>
+    <p class="up-error" id="upError" role="alert"></p>
+
+    <div id="upResults" hidden>
+      <div class="stats mt">
+        <div class="card stat"><b id="upRows">–</b><span>rows scored from <span id="upName"></span></span></div>
+        <div class="card stat f"><b id="upFraud">–</b><span>flagged as fraud · <span id="upFraudPct"></span></span></div>
+        <div class="card stat"><b id="upClean">–</b><span>rows with values cleaned or filled</span></div>
+        <div class="card stat dl-stat"><button type="button" class="btn-dl" id="upDownload">Download results</button><span id="upDup"></span></div>
+      </div>
+      <div class="card acc" id="upAcc" hidden></div>
+      <div class="card mt" style="padding:0;overflow:hidden">
+        <div style="padding:20px 24px 4px"><h3>Flagged transactions</h3><p class="sub" id="upTableNote"></p></div>
+        <div class="tscroll"><table class="up-table">
+          <thead><tr><th>ID</th><th>Fraud</th><th>City</th><th class="num">Amount</th><th class="num">km</th><th class="num">Tx/1h</th><th class="num">Age</th><th id="upLabelHead">Actual</th></tr></thead>
+          <tbody id="upTable"></tbody>
+        </table></div>
       </div>
     </div>
   </section>
@@ -335,6 +421,11 @@
         <div id="imp"></div>
       </div>
     </div>
+    <a class="card bonus-link mt" href="stress-test.html">
+      <div><span class="bl-tag">Bonus</span><h3>Stress test on synthetic data</h3>
+      <p class="sub" style="margin:0">Thousands of made-up transactions, kept separate from the hackathon files: look-alike data, messy files, disguised fraud and rarer fraud.</p></div>
+      <b>See the report →</b>
+    </a>
   </section>
 </main>
 
@@ -343,6 +434,7 @@
 <footer><div class="wrap">Raqib · Track 2, Data &amp; AI Hackathon · College of Artificial Intelligence, University of Baghdad</div></footer>
 
 <script src="model.js"></script>
+<script src="upload.js"></script>
 <script>
 {
   const $ = (s) => document.querySelector(s);
@@ -380,7 +472,7 @@
   const tabs = [...document.querySelectorAll("#tabs a")];
   function show() {
     const id = (location.hash || "#checker").slice(1);
-    const name = ["checker", "results", "data", "model"].includes(id) ? id : "checker";
+    const name = ["checker", "upload", "results", "data", "model"].includes(id) ? id : "checker";
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + name));
     tabs.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
     const a = tabs.find((x) => x.classList.contains("on"));
@@ -554,6 +646,8 @@
     const opts = [["City", M.categories[0]], ["Payment_Method", M.categories[1]], ["Merchant_Category", M.categories[2]], ["Device_Type", M.categories[3].filter((c) => c !== "Unknown")]];
     opts.forEach(([k, list]) => ($("#" + k).innerHTML = (k === "Device_Type" ? `<option value="">Unknown</option>` : "") + list.map((c) => `<option value="${c}">${label(c)}</option>`).join("")));
     charts();
+    window.RAQIB_MODEL = M;
+    RaqibUpload.init();
     fillForm(PRESETS.normal);
     show();
   }
