@@ -201,7 +201,8 @@
   .strip { padding: 10px 0 12px; border-top: 1px dashed var(--line); }
   .strip:first-child { border-top: 0; padding-top: 2px; }
   .strip-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; margin-bottom: 8px; }
-  .strip-top b { font: 500 13px var(--mono); white-space: nowrap; }
+  .strip-top b { font: 500 13px var(--mono); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  .strip-top span { flex: none; }
   .strip-top b.hot { color: var(--fraud); } .strip-top b.ok { color: var(--safe); } .strip-top b.miss { color: var(--gold); }
   .track { position: relative; height: 26px; border-radius: 6px; background: var(--paper); }
   .band { position: absolute; height: 11px; border-radius: 4px; }
@@ -231,11 +232,12 @@
   @media (max-width: 920px) { .res2 { grid-template-columns: 1fr; } .fig { height: 280px; } #strips { grid-template-columns: 1fr; } #strips .strip:nth-child(2) { border-top: 1px dashed var(--line); padding-top: 10px; } }
   .mbar { display: none; }
   @media (max-width: 920px) {
-    .mbar { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 12px;
+    .mbar { position: fixed; left: 12px; width: calc(100% - 24px); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 12px;
       padding: 12px 16px; border-radius: 14px; color: #fff; background: var(--safe); box-shadow: 0 10px 28px -10px rgba(0,0,0,.45); border: 0; font: 600 15px var(--sans); text-align: left;
       transition: transform .35s var(--ease), background .35s var(--ease), opacity .3s, visibility .3s; }
     .mbar.fraud { background: var(--fraud); } .mbar.blocked { background: var(--ink-2); }
-    .mbar b { font: 400 24px/1 var(--serif); margin-left: auto; }
+    .mbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mbar b { font: 400 24px/1 var(--serif); margin-left: auto; flex: none; }
     .mbar.away { transform: translateY(140%); opacity: 0; visibility: hidden; pointer-events: none; }
     #v-checker { padding-bottom: 70px; }
   }
@@ -754,7 +756,7 @@
     radarTo(target.map((t) => (t === null ? 0 : t)), fraud);
     Object.entries(SCALES).forEach(([k, sc], i) => {
       const v = valueOf(raw, k), m = $("#sm_" + k), lab = $("#sv_" + k);
-      if (Number.isNaN(v)) { m.classList.add("off"); lab.className = "miss"; lab.textContent = "missing, filled from training data"; return; }
+      if (Number.isNaN(v)) { m.classList.add("off"); lab.className = "miss"; lab.textContent = "missing · filled"; return; }
       m.classList.remove("off"); m.style.left = spos(sc, v) + "%";
       const r = riskOf(k, v);
       lab.className = r >= 0.5 ? "hot" : "ok"; lab.textContent = sc.fmt(v);
