@@ -5,6 +5,10 @@ Data & AI Hackathon, College of Artificial Intelligence, University of Baghdad
 
 **Live demo:** https://alizaid008.github.io/hackathon/
 
+![Checking one transaction, with the reasons it was flagged](screenshots/checker.jpg)
+
+![The 120 test payments: fraud sits in its own corner](screenshots/results.jpg)
+
 A Random Forest that flags fraudulent card, wallet and hawala payments (QiCard, ZainCash, FIB, AsiaHawala, Rafidain MasterCard) in a small, imbalanced and deliberately messy dataset.
 
 ## Results
